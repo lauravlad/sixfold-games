@@ -481,17 +481,14 @@ try {
 } catch (e) {}
 for (const k of KEYS) if (!saved.levels[k]) saved.levels[k] = 2;
 const save = () => { try { localStorage.setItem('memory-lane', JSON.stringify(saved)); } catch (e) {} };
-// Sixfold lives on the same site, so its daily score can be shown here
-function sixfoldToday() { try { return (JSON.parse(localStorage.getItem('sixfold-bests') || '{}') || {})['daily-' + todayKey()] || 0; } catch (e) { return 0; } }
-const SIXFOLD_URL = 'sixfold.html?mode=daily&from=lane';
+// After the day's challenge, Sixfold is offered as something relaxing to unwind with
+const SIXFOLD_URL = 'sixfold.html?mode=endless&from=lane';
 function bonusCard() {
-  const sc = sixfoldToday();
   return `<div class="card bonus">
       <div class="customer"><span class="face" aria-hidden="true">🀄</span>
-        <div><p class="eyebrow">Bonus puzzle</p><h3>Sixfold</h3></div></div>
-      <p class="note" style="font-size:18px">A calm number-and-tile puzzle. Place tiles so no number repeats in a row, column or box, and clear full lines. Everyone gets the same tiles today.</p>
-      ${sc ? `<p style="font-weight:700">Your best Sixfold score today: ${sc}</p>` : ''}
-      <a class="btn ghost linkbtn" href="${SIXFOLD_URL}">${sc ? 'Play Sixfold again' : 'Play today\u2019s Sixfold'}</a>
+        <div><p class="eyebrow">Time to unwind</p><h3>Sixfold</h3></div></div>
+      <p class="note" style="font-size:18px">A relaxing tile puzzle to enjoy after your challenge. Place tiles so no number repeats in a row, column or box, and watch full lines clear away. Play for as long as you like.</p>
+      <a class="btn ghost linkbtn" href="${SIXFOLD_URL}">Play Sixfold</a>
     </div>`;
 }
 const persist = () => { if (D && D.mode === 'daily') { saved.daily = D; save(); } };
@@ -555,7 +552,7 @@ function home() {
       ${doneToday ? `<p class="lead">You’ve finished today’s challenge. A new one is waiting tomorrow.</p>`
         : `<button class="btn" type="button" id="daily">${resume ? `Carry on: ${TIMES[resume.p] || 'Evening'}` : 'Start today’s challenge'}</button>`}
     </div>
-    ${bonusCard()}
+    ${doneToday ? bonusCard() : ''}
     <div class="card">
       <h3>Your year</h3>
       <div class="stats">
@@ -841,8 +838,8 @@ function daySummary() {
       <div class="plan"><ol>${D.parts.map((pt, i) => { const g = pt.results.reduce((a, x) => a + x.got, 0), n = pt.results.reduce((a, x) => a + x.asked, 0); return `<li><span class="pic" aria-hidden="true">${SCENES[pt.key].pic}</span><span><b>${TIMES[i]}: ${SCENES[pt.key].title}</b><small>${g} of ${n} remembered</small></span></li>`; }).join('')}</ol></div>
     </div>
     <p class="lead">A new challenge will be waiting tomorrow.</p>
-    <button class="btn" type="button" id="home" data-focus>Back to the start</button>
     ${bonusCard()}
+    <button class="btn" type="button" id="home">Back to the start</button>
   `, 'Day complete');
   $('home').onclick = home;
 }
