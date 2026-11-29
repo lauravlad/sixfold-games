@@ -234,7 +234,8 @@ function result(chosen) {
   D.results.push({ asked: order.length, got: got.length, extra: extra.length, level: D.level });
   // adapt gently: up after a perfect order, down after a hard one
   let change = '';
-  if (perfect && D.level < 8) { D.level++; change = `Next orders will have ${D.level} items.`; }
+  D.run = perfect ? (D.run || 0) + 1 : 0;
+  if (D.run >= 2 && D.level < 8) { D.level++; D.run = 0; change = `Two perfect orders in a row. Next orders will have ${D.level} items.`; }
   else if (got.length * 2 < order.length && D.level > 2) { D.level--; change = `Next orders will have ${D.level} items.`; }
   const title = perfect ? `${p.name} is delighted` : got.length ? `${p.name} got ${got.length} of ${order.length}` : `${p.name} will try another stall`;
   const lines = [
