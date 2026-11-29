@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tile Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;600&display=swap">
+<style>
+:root{--bg:#e7ecf1;--surface:#f6f8fa;--ink:#18202c;--muted:#5a6676;--line:#c6cfd9;--accent:#2346a8;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root{--bg:#0e131c;--surface:#151c28;--ink:#e6ebf2;--muted:#97a3b4;--line:#263042;--accent:#7c9bff;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Manrope",system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding-block:40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{font:400 40px/1 "DM Serif Display",Georgia,serif;margin:0 0 6px}
+a.game{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+a.game:hover,a.game:focus-visible{border-color:var(--accent);outline:none}
+a.game h2{font:400 26px "DM Serif Display",Georgia,serif;margin:0 0 4px;color:var(--accent)}
+a.game p{margin:0;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Tile Games</h1>
+  <a class="game" href="sixfold.html">
+    <h2>Sixfold</h2>
+    <p>Endless. Place tiles without repeating a number in any row, column or box, clear full groups, and score flushes. Includes a daily wall.</p>
+  </a>
+  <a class="game" href="tile-pile-sudoku.html">
+    <h2>Tile Pile Sudoku</h2>
+    <p>A 6×6 sudoku you fill by digging free tiles out of a stacked pile. Three difficulty levels.</p>
+  </a>
+</main>
+</body>
+</html>
