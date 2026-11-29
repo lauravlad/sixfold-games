@@ -17,26 +17,32 @@
   --body:"Atkinson Hyperlegible", -apple-system, "Segoe UI", Roboto, sans-serif;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-body[data-scene="beach"]{--accent:#1d5d9e;--sun:#e8c77d;--bg:#f1f5f8}
-body[data-scene="train"]{--accent:#8e2a2a;--sun:#2b3a5c;--bg:#f5f3f1}
-body[data-scene="park"]{--accent:#3d6b1f;--sun:#d77fa1;--bg:#f2f5ee}
-body[data-scene="zoo"]{--accent:#8a5a12;--sun:#3f7a3a;--bg:#f6f3ec}
-body[data-scene="kitchen"]{--accent:#9b3d5c;--sun:#f0c9a0;--bg:#f7f2f1}
-body[data-scene="packing"]{--accent:#3b4a9c;--sun:#e07a3f;--bg:#f2f3f8}
+body[data-scene="market"]{--accent:#b3221b;--sun:#f2bf2a;--bg:#f6f1e6}
+body[data-scene="beach"]{--accent:#22409c;--sun:#f0d04a;--bg:#eff2f9}
+body[data-scene="train"]{--accent:#1d4ea3;--sun:#d1261d;--bg:#f5f1e8}
+body[data-scene="park"]{--accent:#7a4a1c;--sun:#c9a467;--bg:#f6f1e6}
+body[data-scene="zoo"]{--accent:#8b3a22;--sun:#4c3823;--bg:#f4efe6}
+body[data-scene="kitchen"]{--accent:#8c3d6a;--sun:#c6b0d6;--bg:#f7f0f2}
+body[data-scene="packing"]{--accent:#4a5868;--sun:#cdbf9f;--bg:#f1f2f3}
 @media (prefers-color-scheme: dark){
   :root{--bg:#121815; --surface:#1b2420; --ink:#eef3ef; --muted:#b2c0b8; --line:#33423b;
     --accent:#4fc0b0; --accent-ink:#0c1512; --sun:#f0b73a; --good:#7fd48a; --good-bg:#1d3522; --miss:#f39a8c; --miss-bg:#3d211d; color-scheme:dark}
-  body[data-scene="beach"]{--accent:#7db4f0;--sun:#c9a75c;--bg:#10161c}
-  body[data-scene="train"]{--accent:#f09a8a;--sun:#5b6f9e;--bg:#171412}
-  body[data-scene="park"]{--accent:#9fd16f;--sun:#c4688c;--bg:#121710}
-  body[data-scene="zoo"]{--accent:#e6b25c;--sun:#5f9a59;--bg:#171511}
-  body[data-scene="kitchen"]{--accent:#f08fb0;--sun:#a8784c;--bg:#181314}
-  body[data-scene="packing"]{--accent:#9aa8ff;--sun:#d9783f;--bg:#12131a}
+  body[data-scene="market"]{--accent:#ff7a6b;--bg:#17130f}
+  body[data-scene="beach"]{--accent:#9db4ff;--bg:#0f1220}
+  body[data-scene="train"]{--accent:#7fa6f0;--bg:#121418}
+  body[data-scene="park"]{--accent:#e2b673;--bg:#17130d}
+  body[data-scene="zoo"]{--accent:#f0a07a;--bg:#16110c}
+  body[data-scene="kitchen"]{--accent:#f0a3cc;--bg:#181317}
+  body[data-scene="packing"]{--accent:#b7c4d4;--bg:#121416}
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 var(--body);transition:background .3s}
-.awning{height:18px;background:repeating-linear-gradient(90deg,var(--accent) 0 38px,var(--sun) 38px 76px);border-radius:0 0 10px 10px}
+.band{display:block;width:100%;height:84px;border-radius:0 0 16px 16px}
+.hero{display:block;width:100%;height:clamp(180px,42vw,260px);border-radius:18px;max-width:100%}
+.thumb{width:72px;height:72px;border-radius:14px;flex:none}
+.thumb.sm{width:52px;height:52px;border-radius:10px}
+.credit{font-size:16px;color:var(--muted);font-style:italic;margin-top:-8px}
 main{max-width:720px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{font:800 26px/1 var(--display);color:var(--accent);text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
@@ -116,7 +122,7 @@ p{margin:0}
 </style>
 </head>
 <body data-scene="market">
-<div class="awning" aria-hidden="true"></div>
+<canvas class="band" id="band" data-art="market" aria-hidden="true"></canvas>
 <main>
   <div class="top">
     <button class="brand" type="button" id="brand">Memory Lane</button>
@@ -132,7 +138,7 @@ const P = s => s.split('|').map(x => { const [name, pic] = x.split(':'); return 
 // ---------- the outings ----------
 const SCENES = {
   market: {
-    title: 'Market stall', pic: '🍎', blurb: 'Pack each customer’s order, then remember who bought what.',
+    title: 'Market stall', artist: 'Joan Miró', pic: '🍎', blurb: 'Pack each customer’s order, then remember who bought what.',
     round: 'Customer', ordered: false,
     items: P('apples:🍎|bananas:🍌|pears:🍐|grapes:🍇|lemons:🍋|oranges:🍊|tomatoes:🍅|carrots:🥕|potatoes:🥔|onions:🧅|garlic:🧄|corn:🌽|bread:🍞|cheese:🧀|eggs:🥚|milk:🥛|honey:🍯|fish:🐟|flowers:💐|cherries:🍒|strawberries:🍓|cucumber:🥒|broccoli:🥦|watermelon:🍉'),
     actors: P('Rosa:👵|Walter:👴|Mei:👩|Ahmed:🧔|Greta:🧓|Samuel:👨|Ingrid:👱‍♀️|Tomas:👨‍🦳|Nadia:👩‍🦱|Frank:👨‍🦲|Lucia:👩‍🦰|George:🧑‍🦳'),
@@ -148,7 +154,7 @@ const SCENES = {
     ask: it => `Who asked for the ${it.name}?`, endUnit: 'items remembered', endAsk: 'Who bought what'
   },
   beach: {
-    title: 'Seaside walk', pic: '🦀', blurb: 'Spot sea creatures along the shore, then remember where you saw them.',
+    title: 'Seaside walk', artist: 'Marc Chagall', pic: '🦀', blurb: 'Spot sea creatures along the shore, then remember where you saw them.',
     round: 'Stop', ordered: false,
     items: P('crab:🦀|octopus:🐙|squid:🦑|shrimp:🦐|lobster:🦞|tropical fish:🐠|pufferfish:🐡|dolphin:🐬|whale:🐳|seal:🦭|turtle:🐢|shark:🦈|seashell:🐚|seagull:🐦|otter:🦦|snail:🐌'),
     actors: P('the rock pools:🪨|the old pier:🎣|the lighthouse:🗼|the harbour:⚓|the sandbank:🏖️|the boat trip:⛵|the beach huts:🛖|the cliff path:🌄'),
@@ -164,7 +170,7 @@ const SCENES = {
     ask: it => `Where did you see the ${it.name}?`, endUnit: 'creatures remembered', endAsk: 'Where you saw them'
   },
   train: {
-    title: 'Train journey', pic: '🚆', blurb: 'Listen to where each train stops, then pick the stations in order.',
+    title: 'Train journey', artist: 'Wassily Kandinsky', pic: '🚆', blurb: 'Listen to where each train stops, then pick the stations in order.',
     round: 'Train', ordered: true,
     items: P('Seabrook:🌊|Pinewood:🌲|Castleford:🏰|Highmoor:🏔️|Sunfield:🌻|Bridgeton:🌉|Meadowvale:🐄|Orchard Hill:🍎|Fairview:🎡|Port Haven:⚓|Millbrook:🏭|Barleycombe:🌾|Deerfield:🦌|Kirkby:⛪|Sandbay:🏖️|Lakeside:🛶'),
     actors: P('9:15 Blue Coastliner:🚆|10:40 Red Express:🚄|11:05 Green Local:🚃|12:30 Yellow Sprinter:🚅|1:50 Silver Sleeper:🚂|3:10 Orange Rambler:🚈|4:25 Purple Flyer:🚝|5:45 Grey Shuttle:🚋'),
@@ -180,7 +186,7 @@ const SCENES = {
     ask: it => `Which train calls at ${it.name}?`, endUnit: 'stations remembered', endAsk: 'Which train went where'
   },
   park: {
-    title: 'Walk in the park', pic: '🦆', blurb: 'Notice birds, flowers and animals, then remember where they were.',
+    title: 'Walk in the park', artist: 'Remedios Varo', pic: '🦆', blurb: 'Notice birds, flowers and animals, then remember where they were.',
     round: 'Spot', ordered: false,
     items: P('duck:🦆|swan:🦢|squirrel:🐿️|butterfly:🦋|bee:🐝|ladybird:🐞|hedgehog:🦔|rabbit:🐇|owl:🦉|frog:🐸|robin:🐦|roses:🌹|tulips:🌷|sunflowers:🌻|daisies:🌼|blossom:🌸'),
     actors: P('the duck pond:💧|the rose garden:🌹|the old oak tree:🌳|the bandstand:🎶|the park café:☕|the playground:🛝|the fountain:⛲|the flower beds:🌷'),
@@ -196,7 +202,7 @@ const SCENES = {
     ask: it => `Where did you see the ${it.name}?`, endUnit: 'things remembered', endAsk: 'Where you saw them'
   },
   zoo: {
-    title: 'Day at the zoo', pic: '🦒', blurb: 'Visit each part of the zoo, then remember which animals lived where.',
+    title: 'Day at the zoo', artist: 'Leonora Carrington', pic: '🦒', blurb: 'Visit each part of the zoo, then remember which animals lived where.',
     round: 'Area', ordered: false,
     items: P('lion:🦁|tiger:🐯|elephant:🐘|giraffe:🦒|zebra:🦓|monkey:🐒|gorilla:🦍|panda:🐼|kangaroo:🦘|flamingo:🦩|penguin:🐧|parrot:🦜|camel:🐫|hippo:🦛|rhino:🦏|crocodile:🐊|koala:🐨|peacock:🦚'),
     actors: P('the big cat house:🏛️|the tropical house:🌴|the penguin pool:❄️|the petting farm:🚜|the savannah:🌾|the reptile house:🦎|the aviary:🕊️|the river walk:🌊'),
@@ -212,7 +218,7 @@ const SCENES = {
     ask: it => `Where did the ${it.name} live?`, endUnit: 'animals remembered', endAsk: 'Where they lived'
   },
   kitchen: {
-    title: 'Baking day', pic: '🧁', blurb: 'Follow family recipes: remember the ingredients and the order they go in.',
+    title: 'Baking day', artist: 'Dorothea Tanning', pic: '🧁', blurb: 'Follow family recipes: remember the ingredients and the order they go in.',
     round: 'Recipe', ordered: true,
     items: P('flour:🌾|sugar:🍬|butter:🧈|eggs:🥚|milk:🥛|apples:🍎|bananas:🍌|lemons:🍋|honey:🍯|salt:🧂|carrots:🥕|onions:🧅|potatoes:🥔|rice:🍚|cheese:🧀|raisins:🍇|chocolate:🍫|nuts:🥜'),
     actors: P('apple crumble:🥧|banana bread:🍞|vegetable soup:🍲|pancakes:🥞|lemon cake:🍰|cheese scones:🧁|rice pudding:🍚|chocolate cookies:🍪'),
@@ -228,7 +234,7 @@ const SCENES = {
     ask: it => `Which recipe used the ${it.name}?`, endUnit: 'ingredients remembered', endAsk: 'Which recipe used what'
   },
   packing: {
-    title: 'Packing for a trip', pic: '🧳', blurb: 'Pack each bag for a holiday, then remember what went where.',
+    title: 'Packing for a trip', artist: 'Kay Sage', pic: '🧳', blurb: 'Pack each bag for a holiday, then remember what went where.',
     round: 'Bag', ordered: false,
     items: P('sunglasses:🕶️|sun hat:👒|umbrella:☂️|camera:📷|book:📖|scarf:🧣|gloves:🧤|socks:🧦|map:🗺️|keys:🔑|reading glasses:👓|phone:📱|purse:👛|watch:⌚|tickets:🎟️|sun cream:🧴|shoes:👞|dress:👗|shirt:👕|swimsuit:🩱'),
     actors: P('the red suitcase:🧳|the blue rucksack:🎒|the handbag:👜|the shopping bag:🛍️|the briefcase:💼|the picnic basket:🧺|the coat pocket:🧥|the bedside drawer:🛏️'),
@@ -270,6 +276,160 @@ function planFor(date) {
   return pick(KEYS, 3, R);
 }
 
+// ---------- painted art: each outing is drawn fresh each day, in the spirit of an artist ----------
+const TAU = Math.PI * 2;
+const ART = {
+  // Joan Miró: cream ground, wandering black lines, flat primary blobs, stars and crescent moons
+  market(g, w, h, rr, R, s) {
+    g.fillStyle = '#efe5cf'; g.fillRect(0, 0, w, h);
+    const cols = ['#d1261d', '#f2bf2a', '#1d4ea3', '#2e7a3c', '#141414'];
+    g.lineCap = 'round'; g.strokeStyle = '#141414';
+    for (let k = 0; k < 3; k++) {
+      g.lineWidth = rr(1.2, 2.6); g.beginPath(); let x = rr(0, w), y = rr(0, h); g.moveTo(x, y);
+      for (let j = 0; j < 3; j++) g.bezierCurveTo(rr(0, w), rr(0, h), rr(0, w), rr(0, h), x = rr(0, w), y = rr(0, h));
+      g.stroke();
+    }
+    for (let k = 0, n = Math.round(w / 80) + 3; k < n; k++) {
+      const x = rr(0, w), y = rr(0, h), r = rr(s * .07, s * .2);
+      g.fillStyle = cols[Math.floor(R() * cols.length)];
+      g.beginPath(); g.ellipse(x, y, r, r * rr(.55, 1.1), rr(0, 3), 0, TAU); g.fill();
+      if (R() < .4) { g.lineWidth = 2; g.stroke(); }
+    }
+    for (let k = 0, n = Math.round(w / 140) + 2; k < n; k++) {
+      const x = rr(0, w), y = rr(0, h), r = rr(s * .05, s * .11); g.lineWidth = 2; g.beginPath();
+      for (let a = 0; a < 4; a++) { const t = a * Math.PI / 4; g.moveTo(x - Math.cos(t) * r, y - Math.sin(t) * r); g.lineTo(x + Math.cos(t) * r, y + Math.sin(t) * r); }
+      g.stroke();
+    }
+    const mx = rr(w * .1, w * .9), my = rr(h * .2, h * .8), mr = s * .13;
+    g.fillStyle = '#d1261d'; g.beginPath(); g.arc(mx, my, mr, 0, TAU); g.fill();
+    g.fillStyle = '#efe5cf'; g.beginPath(); g.arc(mx + mr * .45, my - mr * .2, mr * .9, 0, TAU); g.fill();
+    for (let k = 0; k < 14; k++) { g.fillStyle = '#141414'; g.beginPath(); g.arc(rr(0, w), rr(0, h), rr(1.5, 4), 0, TAU); g.fill(); }
+  },
+  // Wassily Kandinsky: concentric circles, triangles, crossing lines and a small chequerboard
+  train(g, w, h, rr, R, s) {
+    g.fillStyle = '#ece3cf'; g.fillRect(0, 0, w, h);
+    const cols = ['#1d4ea3', '#d1261d', '#f2bf2a', '#2e7a3c', '#6b3fa0', '#e86f2d', '#141414'];
+    const c = () => cols[Math.floor(R() * cols.length)];
+    for (let k = 0; k < 2; k++) { g.fillStyle = c(); g.globalAlpha = .85; g.beginPath(); g.moveTo(rr(0, w), rr(0, h)); g.lineTo(rr(0, w), rr(0, h)); g.lineTo(rr(0, w), rr(0, h)); g.fill(); }
+    g.globalAlpha = 1;
+    for (let k = 0, n = Math.round(w / 160) + 2; k < n; k++) {
+      const x = rr(0, w), y = rr(0, h); let r = rr(s * .12, s * .3);
+      for (let ring = 0; ring < 4 && r > 3; ring++) { g.fillStyle = c(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); r *= rr(.55, .75); }
+    }
+    g.strokeStyle = '#141414'; g.lineCap = 'butt';
+    for (let k = 0; k < 6; k++) { g.lineWidth = R() < .3 ? rr(3, 6) : rr(.8, 1.6); g.beginPath(); g.moveTo(rr(-w * .1, w), rr(0, h)); g.lineTo(rr(0, w * 1.1), rr(0, h)); g.stroke(); }
+    const cx = rr(0, w * .85), cy = rr(0, h * .7), q = Math.max(6, s * .05);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { g.fillStyle = (i + j) % 2 ? '#141414' : c(); g.fillRect(cx + i * q, cy + j * q, q, q); }
+    g.lineWidth = 1.4; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(rr(0, w), rr(0, h), rr(s * .1, s * .3), rr(0, 3), rr(3, 6)); g.stroke(); }
+  },
+  // Marc Chagall: deep blue night, drifting washes of colour, a large moon and floating fish
+  beach(g, w, h, rr, R, s) {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#14245e'); gr.addColorStop(1, '#2d50b0');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const washes = ['#2e9e6b', '#7a4fb8', '#f0d04a', '#d9473f', '#5fc3e6'];
+    g.globalAlpha = .22;
+    for (let k = 0; k < 7; k++) { g.fillStyle = washes[k % washes.length]; g.beginPath(); g.ellipse(rr(0, w), rr(0, h), rr(s * .3, s * .8), rr(s * .15, s * .4), rr(0, 3), 0, TAU); g.fill(); }
+    g.globalAlpha = 1;
+    const mx = rr(w * .15, w * .85), my = rr(h * .2, h * .5), mr = s * .14;
+    g.fillStyle = 'rgba(250,240,190,.25)'; g.beginPath(); g.arc(mx, my, mr * 1.6, 0, TAU); g.fill();
+    g.fillStyle = '#f7ecb5'; g.beginPath(); g.arc(mx, my, mr, 0, TAU); g.fill();
+    for (let k = 0, n = Math.round(w / 140) + 2; k < n; k++) {
+      const x = rr(0, w), y = rr(h * .25, h), L = rr(s * .12, s * .26);
+      g.save(); g.translate(x, y); g.rotate(rr(-.6, .6));
+      g.fillStyle = R() < .5 ? 'rgba(255,255,255,.85)' : '#f0d04a';
+      g.beginPath(); g.ellipse(0, 0, L, L * .38, 0, 0, TAU); g.fill();
+      g.beginPath(); g.moveTo(L * .85, 0); g.lineTo(L * 1.35, -L * .35); g.lineTo(L * 1.35, L * .35); g.fill();
+      g.fillStyle = '#14245e'; g.beginPath(); g.arc(-L * .55, -L * .06, Math.max(1.5, L * .06), 0, TAU); g.fill();
+      g.restore();
+    }
+    for (let k = 0; k < 24; k++) { g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(rr(0, w), rr(0, h * .6), rr(.8, 2), 0, TAU); g.fill(); }
+  },
+  // Remedios Varo: warm ochre light, fine hatching, spirals, little wheels and cloaked figures
+  park(g, w, h, rr, R, s) {
+    const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#dcbd7e'); gr.addColorStop(1, '#8a693b');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(70,45,20,.32)'; g.lineWidth = .8;
+    for (let b = 0; b < 4; b++) {
+      const x0 = rr(0, w), y0 = rr(0, h), a = rr(0, Math.PI), len = rr(s * .2, s * .5);
+      for (let k = 0; k < 40; k++) { const o = (k - 20) * 3; g.beginPath(); g.moveTo(x0 + Math.cos(a + 1.57) * o, y0 + Math.sin(a + 1.57) * o); g.lineTo(x0 + Math.cos(a + 1.57) * o + Math.cos(a) * len, y0 + Math.sin(a + 1.57) * o + Math.sin(a) * len); g.stroke(); }
+    }
+    g.strokeStyle = '#5a3b1c'; g.lineWidth = 1.3;
+    for (let k = 0; k < 2; k++) { const x = rr(0, w), y = rr(0, h); g.beginPath(); for (let t = 0; t < 26; t += .2) { const r = t * s * .006; g.lineTo(x + Math.cos(t) * r, y + Math.sin(t) * r); } g.stroke(); }
+    for (let k = 0; k < 3; k++) { const x = rr(0, w), y = rr(0, h), r = rr(s * .05, s * .1); g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); for (let a = 0; a < 8; a++) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a * TAU / 8) * r, y + Math.sin(a * TAU / 8) * r); g.stroke(); } }
+    for (let k = 0, n = Math.round(w / 220) + 1; k < n; k++) {
+      const x = rr(w * .05, w * .95), base = h * rr(.75, .98), ht = rr(s * .35, s * .6);
+      g.fillStyle = '#a3482a'; g.beginPath(); g.moveTo(x, base - ht); g.lineTo(x - ht * .22, base); g.lineTo(x + ht * .22, base); g.fill();
+      g.fillStyle = '#f0dfc0'; g.beginPath(); g.arc(x, base - ht - ht * .07, ht * .07, 0, TAU); g.fill();
+    }
+  },
+  // Leonora Carrington: dark earth, a pale crescent, long-legged ghostly creatures and watching eyes
+  zoo(g, w, h, rr, R, s) {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#231a13'); gr.addColorStop(1, '#4c3823');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const mx = rr(w * .1, w * .9), my = rr(h * .15, h * .4), mr = s * .1;
+    g.fillStyle = '#efe3c4'; g.beginPath(); g.arc(mx, my, mr, 0, TAU); g.fill();
+    g.fillStyle = '#2a2017'; g.beginPath(); g.arc(mx - mr * .4, my - mr * .1, mr * .9, 0, TAU); g.fill();
+    for (let k = 0, n = Math.round(w / 170) + 2; k < n; k++) {
+      const x = rr(0, w), y = rr(h * .45, h * .8), L = rr(s * .14, s * .26), pale = 'rgba(236,224,196,.9)';
+      g.strokeStyle = pale; g.fillStyle = pale; g.lineWidth = 1.4;
+      for (let l = 0; l < 4; l++) { const lx = x - L * .6 + l * L * .4; g.beginPath(); g.moveTo(lx, y); g.lineTo(lx + rr(-4, 4), y + L * rr(.9, 1.4)); g.stroke(); }
+      g.beginPath(); g.ellipse(x, y, L, L * .28, 0, 0, TAU); g.fill();
+      g.beginPath(); g.moveTo(x + L * .9, y - L * .1); g.quadraticCurveTo(x + L * 1.2, y - L * .7, x + L * 1.3, y - L * .5); g.stroke();
+      g.beginPath(); g.arc(x + L * 1.3, y - L * .5, L * .14, 0, TAU); g.fill();
+      g.beginPath(); g.moveTo(x - L, y); g.quadraticCurveTo(x - L * 1.6, y - L * .3, x - L * 1.4, y - L * .9); g.stroke();
+    }
+    for (let k = 0; k < 3; k++) {
+      const x = rr(0, w), y = rr(0, h * .5), e = rr(s * .03, s * .06);
+      g.fillStyle = '#efe3c4'; g.beginPath(); g.ellipse(x, y, e * 1.8, e, 0, 0, TAU); g.fill();
+      g.fillStyle = '#b23a26'; g.beginPath(); g.arc(x, y, e * .55, 0, TAU); g.fill();
+    }
+    for (let k = 0; k < 10; k++) { g.fillStyle = '#b23a26'; g.beginPath(); g.arc(rr(0, w), rr(0, h), rr(1, 3), 0, TAU); g.fill(); }
+  },
+  // Dorothea Tanning: soft pink and violet light, billowing fabric, doors opening into doors
+  kitchen(g, w, h, rr, R, s) {
+    const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#f4dcd8'); gr.addColorStop(1, '#c6b0d6');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const cx = rr(w * .3, w * .7), cy = h * .5;
+    g.strokeStyle = 'rgba(80,60,90,.55)';
+    for (let k = 0; k < 7; k++) { const f = 1 - k * .13, dw = s * .55 * f, dh = h * .95 * f; g.lineWidth = 1.5 * f + .4; g.strokeRect(cx - dw / 2, cy - dh / 2, dw, dh); }
+    const fills = ['rgba(255,255,255,.55)', 'rgba(214,120,150,.38)', 'rgba(150,110,190,.32)', 'rgba(255,240,230,.6)'];
+    for (let k = 0; k < 6; k++) {
+      const x = rr(-w * .1, w), y = rr(0, h), sz = rr(s * .3, s * .7);
+      g.fillStyle = fills[k % fills.length]; g.beginPath(); g.moveTo(x, y);
+      g.bezierCurveTo(x + sz, y - sz * rr(.3, .9), x + sz * 1.4, y + sz * rr(.2, .8), x + sz * rr(.4, .9), y + sz);
+      g.bezierCurveTo(x + sz * .2, y + sz * rr(.6, 1.2), x - sz * .5, y + sz * .5, x, y); g.fill();
+    }
+  },
+  // Kay Sage: a vast quiet plain, scaffold towers, draped cloth and long shadows
+  packing(g, w, h, rr, R, s) {
+    const hz = h * rr(.58, .7);
+    const sky = g.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, '#9fabb8'); sky.addColorStop(1, '#e8dfcb');
+    g.fillStyle = sky; g.fillRect(0, 0, w, hz);
+    g.fillStyle = '#cdbf9f'; g.fillRect(0, hz, w, h - hz);
+    for (let k = 0, n = Math.round(w / 200) + 2; k < n; k++) {
+      const x = rr(0, w), base = rr(hz + 4, h * .95), ht = rr(s * .35, s * .8), bw = rr(s * .08, s * .18);
+      g.fillStyle = 'rgba(60,60,72,.28)'; g.beginPath(); g.moveTo(x, base); g.lineTo(x + bw, base); g.lineTo(x + bw + ht * 1.4, base + ht * .12); g.lineTo(x + ht * 1.4, base + ht * .12); g.fill();
+      g.strokeStyle = '#5b6470'; g.lineWidth = 1.2;
+      for (let i = 0; i <= 2; i++) { g.beginPath(); g.moveTo(x + bw * i / 2, base); g.lineTo(x + bw * i / 2, base - ht); g.stroke(); }
+      for (let j = 0; j <= 5; j++) { g.beginPath(); g.moveTo(x, base - ht * j / 5); g.lineTo(x + bw, base - ht * j / 5); g.stroke(); }
+      g.fillStyle = '#ece8e0'; g.strokeStyle = '#8a8f97';
+      g.beginPath(); g.moveTo(x - bw * .2, base - ht * .95); g.lineTo(x + bw * 1.2, base - ht * .9); g.lineTo(x + bw * 1.05, base - ht * .45); g.lineTo(x + bw * .5, base - ht * .55); g.lineTo(x - bw * .1, base - ht * .4); g.closePath(); g.fill(); g.stroke();
+    }
+  }
+};
+function paint(cv) {
+  const key = cv.dataset.art; if (!ART[key]) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const R = seeded(hash(`art|${key}|${todayKey()}`)), rr = (a, b) => a + R() * (b - a);
+  ART[key](g, w, h, rr, R, Math.max(60, Math.min(w, h * 2.2)));
+}
+const paintAll = () => document.querySelectorAll('canvas[data-art]').forEach(paint);
+function setScene(key) { document.body.dataset.scene = key; const b = $('band'); if (b && b.dataset.art !== key) { b.dataset.art = key; paint(b); } }
+let resizeT; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(paintAll, 150); });
+
 // ---------- saved progress (this device only) ----------
 let saved = { levels: {}, days: {}, pictures: true, daily: null };
 try {
@@ -290,6 +450,7 @@ const itemsOf = list => list.map(j => SC().items[j]);
 const screen = (html, progress = '', focus = true) => {
   $('screen').innerHTML = `<div class="fade" style="display:flex;flex-direction:column;gap:20px">${html}</div>`;
   $('progress').textContent = progress;
+  paintAll();
   const f = $('screen').querySelector('[data-focus]') || $('screen').querySelector('h1,h2');
   if (focus && f) { f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
   window.scrollTo({ top: 0 });
@@ -318,7 +479,7 @@ function streak() {
   return n;
 }
 function home() {
-  document.body.dataset.scene = 'market'; hush(); D = null;
+  setScene('market'); hush(); D = null;
   const now = new Date(), tk = todayKey(), plan = planFor(tk);
   const doneToday = saved.days[tk] && saved.days[tk].daily;
   const resume = saved.daily && saved.daily.date === tk && !doneToday ? saved.daily : null;
@@ -329,7 +490,7 @@ function home() {
       <p class="eyebrow">Today’s challenge · Day ${dayOfYear(now)} of ${daysInYear(now.getFullYear())}</p>
       <h1>${longDate(now)}</h1>
       <p class="lead">Three outings, then an evening chat about your whole day. It takes about 15 minutes, and you can stop and carry on later.</p>
-      <div class="plan"><ol>${plan.map((k, i) => `<li><span class="pic" aria-hidden="true">${SCENES[k].pic}</span><span><b>${TIMES[i]}: ${SCENES[k].title}</b><small>${SCENES[k].blurb}</small></span>${partState(i) ? '<span class="done">Done</span>' : ''}</li>`).join('')}
+      <div class="plan"><ol>${plan.map((k, i) => `<li><canvas class="thumb sm" data-art="${k}" aria-hidden="true"></canvas><span><b>${TIMES[i]}: ${SCENES[k].title}</b><small>${SCENES[k].blurb}</small></span>${partState(i) ? '<span class="done">Done</span>' : ''}</li>`).join('')}
         <li><span class="pic" aria-hidden="true">🌙</span><span><b>Evening: looking back</b><small>Questions about everything you did today.</small></span>${doneToday ? '<span class="done">Done</span>' : ''}</li></ol></div>
       ${doneToday ? `<p class="lead">You’ve finished today’s challenge. A new one is waiting tomorrow.</p>`
         : `<button class="btn" type="button" id="daily">${resume ? `Carry on: ${TIMES[resume.p] || 'Evening'}` : 'Start today’s challenge'}</button>`}
@@ -345,7 +506,7 @@ function home() {
     <div class="card">
       <h3>Practise an outing</h3>
       <p class="note">Play any outing on its own, as often as you like.</p>
-      <div class="outings">${KEYS.map(k => `<button class="outing" type="button" data-k="${k}"><span class="pic" aria-hidden="true">${SCENES[k].pic}</span><span><b>${SCENES[k].title}</b><span>${saved.levels[k]} to remember each round</span></span></button>`).join('')}</div>
+      <div class="outings">${KEYS.map(k => `<button class="outing" type="button" data-k="${k}"><canvas class="thumb" data-art="${k}" aria-hidden="true"></canvas><span><b>${SCENES[k].title}</b><span>In the spirit of ${SCENES[k].artist}</span><span>${saved.levels[k]} to remember each round</span></span></button>`).join('')}</div>
     </div>
     <div class="card">
       <h3>How lists are shown</h3>
@@ -375,7 +536,7 @@ function resumeDaily(s) {
   D = s;
   if (D.p >= D.parts.length) { evening(); return; }
   const pt = part();
-  document.body.dataset.scene = pt.key;
+  setScene(pt.key);
   if (!pt.results.length) { D.i = 0; pt.lists = []; partIntro(); }
   else if (pt.results.length < ROUNDS) { D.i = pt.results.length; pt.lists.length = D.i; round(); }
   else partRecall();
@@ -386,10 +547,11 @@ function startPractice(key) {
   partIntro();
 }
 function partIntro() {
-  const s = SC(); document.body.dataset.scene = part().key;
+  const s = SC(); setScene(part().key);
   screen(`
     ${D.mode === 'daily' ? `<p class="eyebrow">${TIMES[D.p]} · part ${D.p + 1} of 3</p>` : ''}
-    <div style="font-size:72px;line-height:1" aria-hidden="true">${s.pic}</div>
+    <canvas class="hero" data-art="${part().key}" aria-hidden="true"></canvas>
+    <p class="credit">Painted in the spirit of ${s.artist}</p>
     <h1>${s.title}</h1>
     <p class="lead">${s.intro}</p>
     <p class="lead">Take as long as you like. There are no timers.</p>
@@ -511,7 +673,7 @@ function partRecall() {
 function ask(qs, q, then, pt, label = '') {
   if (q >= qs.length) { then(); return; }
   const Q = qs[q], P = pt || D.parts[Q.part], s = SCENES[P.key], it = s.items[Q.item];
-  document.body.dataset.scene = P.key;
+  setScene(P.key);
   screen(`
     <div class="card" style="align-items:center;text-align:center">
       ${label ? `<p class="eyebrow">${label(Q)}</p>` : ''}
@@ -564,7 +726,7 @@ function partDone() {
 
 // ---------- evening: questions about the whole day (delayed recall) ----------
 function evening() {
-  document.body.dataset.scene = 'market';
+  setScene('market');
   if (!D.evening) {
     const R = rngFor('evening'), qs = [];
     D.parts.forEach((pt, pi) => {
@@ -584,7 +746,7 @@ function evening() {
   $('go').onclick = () => ask(D.evening.qs, 0, daySummary, null, Q => `From your ${TIMES[Q.part].toLowerCase()}: ${SCENES[D.parts[Q.part].key].title.toLowerCase()}`);
 }
 function daySummary() {
-  document.body.dataset.scene = 'market';
+  setScene('market');
   const asked = D.parts.reduce((a, pt) => a + pt.results.reduce((b, x) => b + x.asked, 0), 0);
   const got = D.parts.reduce((a, pt) => a + pt.results.reduce((b, x) => b + x.got, 0), 0);
   const qAsked = D.parts.reduce((a, pt) => a + pt.qs.length, 0), qRight = D.parts.reduce((a, pt) => a + pt.right, 0);
