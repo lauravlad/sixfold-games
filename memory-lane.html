@@ -376,7 +376,8 @@ function resumeDaily(s) {
   if (D.p >= D.parts.length) { evening(); return; }
   const pt = part();
   document.body.dataset.scene = pt.key;
-  if (pt.results.length < ROUNDS) { D.i = pt.results.length; pt.lists.length = D.i; round(); }
+  if (!pt.results.length) { D.i = 0; pt.lists = []; partIntro(); }
+  else if (pt.results.length < ROUNDS) { D.i = pt.results.length; pt.lists.length = D.i; round(); }
   else partRecall();
 }
 function startPractice(key) {
