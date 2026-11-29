@@ -257,6 +257,16 @@ function newGame(mode) {
   render();
 }
 function refill(slot) { S.hand[slot] = S.next; S.next = draw(); }
+// A tile with no legal cell goes back to the wall and is swapped for one that fits.
+function swapDead() {
+  if (![1,2,3,4,5,6].some(n => legalCells(n).length)) return '';
+  const back = [];
+  S.hand.forEach((t, k) => { if (t && !legalCells(t.n).length) { back.push(t.n); S.hand[k] = null; if (S.sel === k) S.sel = null; } });
+  S.hand.forEach((t, k) => { if (!t) S.hand[k] = draw(); });
+  if (S.next && !legalCells(S.next.n).length) S.next = draw();
+  if (!back.length) return '';
+  return `No room for ${back.length === 1 ? 'your ' + back[0] : 'your ' + back.join(' and ')}, so ${back.length === 1 ? 'it went' : 'they went'} back to the wall for a new tile.`;
+}
 
 function select(k) {
   if (S.over || busy || !S.hand[k]) return;
@@ -308,6 +318,7 @@ function discard() {
   say('Tile discarded.'); render(); checkOver();
 }
 function checkOver() {
+  const note = swapDead(); if (note) { say(note); render(); }
   const canPlace = S.hand.some(t => t && legalCells(t.n).length);
   if (canPlace || pairIdx() || S.discards > 0) return;
   S.over = true;
