@@ -36,6 +36,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
 h1{font:400 clamp(34px,8vw,48px)/1 var(--display);margin:0;letter-spacing:-.01em}
 .sub{margin:6px 0 0;color:var(--muted);max-width:54ch}
+.back{display:inline-block;margin-bottom:10px;font-weight:700;font-size:16px;color:var(--accent);text-decoration:none;padding:6px 0}
 .seg{display:inline-flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden}
 .seg button{font:600 13px var(--body);color:var(--muted);background:transparent;border:0;padding:8px 14px;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line-2)}
@@ -119,6 +120,7 @@ aside{display:flex;flex-direction:column;gap:14px;min-width:0}
 <div class="wrap">
   <header>
     <div>
+      <a class="back" id="backLane" href="memory-lane.html" hidden>← Back to Memory Lane</a>
       <h1>Sixfold</h1>
       <p class="sub">Draw tiles from the wall and place them without repeating a number in any row, column or box. Complete a line and it clears. Clear it in one suit for a flush.</p>
     </div>
@@ -221,7 +223,10 @@ let bests = {};
 try { bests = JSON.parse(localStorage.getItem('sixfold-bests') || '{}') || {}; } catch (e) {}
 let lastMode = 'daily';
 try { lastMode = localStorage.getItem('sixfold-mode') || 'daily'; } catch (e) {}
+const qp = new URLSearchParams(location.search);
+if (qp.get('mode')) lastMode = qp.get('mode');
 if (!['daily', 'endless'].includes(lastMode)) lastMode = 'daily';
+if (qp.get('from') === 'lane') $('backLane').hidden = false;
 const bestKey = () => S.mode === 'daily' ? 'daily-' + S.day : 'endless';
 
 // The wall favours numbers that still fit on the board and numbers you aren't already holding,

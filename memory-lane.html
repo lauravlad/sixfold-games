@@ -111,6 +111,7 @@ p{margin:0}
 .dot.today{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--sun)}
 .dot.future{background:transparent;border:1.5px solid var(--line)}
 .note{font-size:16px;color:var(--muted)}
+.linkbtn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
 .lvlbox{display:flex;flex-direction:column;gap:10px}
 .lvls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--line);border-radius:12px;overflow:hidden}
 .lvls button{font:700 20px/1.1 var(--body);min-height:64px;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
@@ -178,20 +179,19 @@ const SCENES = {
     ask: it => `Where did you see the ${it.name}?`, endUnit: 'creatures remembered', endAsk: 'Where you saw them'
   },
   train: {
-    title: 'Train journey', artist: 'Wassily Kandinsky', pic: '🚆', blurb: 'Listen to where each train stops, then pick the stations in order.',
+    title: 'Riding the L', artist: 'Wassily Kandinsky', pic: '🚆', blurb: 'Chicago’s Red, Blue and Brown Lines: remember each train’s stops in order.',
     round: 'Train', ordered: true,
-    items: P('Seabrook:🌊|Pinewood:🌲|Castleford:🏰|Highmoor:🏔️|Sunfield:🌻|Bridgeton:🌉|Meadowvale:🐄|Orchard Hill:🍎|Fairview:🎡|Port Haven:⚓|Millbrook:🏭|Barleycombe:🌾|Deerfield:🦌|Kirkby:⛪|Sandbay:🏖️|Lakeside:🛶'),
-    actors: P('9:15 Blue Coastliner:🚆|10:40 Red Express:🚄|11:05 Green Local:🚃|12:30 Yellow Sprinter:🚅|1:50 Silver Sleeper:🚂|3:10 Orange Rambler:🚈|4:25 Purple Flyer:🚝|5:45 Grey Shuttle:🚋'),
-    intro: 'At the station, each train announces where it calls. Remember the stations and the order they come in.',
+    items: [], actors: [], // filled from the real Chicago 'L' lines below
+    intro: 'You’re on a Chicago ‘L’ platform. Each Red, Blue or Brown Line train announces some of its stops, in the order it reaches them. Remember the stations and their order.',
     say: a => `“The <b>${a.name}</b> calls at <b>%W%</b>.”`,
-    sum: (a, x, y) => `Your ticket costs ${x} euros and a coffee costs ${y} euros. How much altogether?`, unit: 'euros',
+    sum: (a, x, y) => `You add ${x} dollars to your Ventra card, then buy a ${y}-dollar coffee. How much did you spend?`, unit: 'dollars',
     pickTitle: a => `Where does the ${a.name} stop?`, pickHint: () => 'Tap the stations in the order the train reaches them. Tap one again to take it out.',
     tag: 'Stop', submit: () => 'Board the train',
     good: () => isOrdered() ? 'Right stations, right order' : 'All the right stations', part: (a, g, n) => `${g} of ${n} stations`, none: () => 'You’ll catch the next one',
     okWord: 'Right stop', missWord: 'Missed', extraWord: 'Not on this line',
     next: 'Next train', finish: 'Leave the station',
     recallTitle: 'On the way home', recallIntro: 'A fellow passenger asks which trains go where.',
-    ask: it => `Which train calls at ${it.name}?`, endUnit: 'stations remembered', endAsk: 'Which train went where'
+    ask: it => `Which train’s announcement included ${it.name}?`, endUnit: 'stations remembered', endAsk: 'Which train went where'
   },
   park: {
     title: 'Walk in the park', artist: 'Remedios Varo', pic: '🦆', blurb: 'Notice birds, flowers and animals, then remember where they were.',
@@ -258,6 +258,26 @@ const SCENES = {
     ask: it => `Which bag has the ${it.name}?`, endUnit: 'things remembered', endAsk: 'Which bag had what'
   }
 };
+// Real Chicago 'L' stations, in route order (Red: Howard to 95th; Blue: O'Hare to Forest Park; Brown: Kimball to the Loop).
+// The Blue Line's second Western and Harlem stops are left out so each name appears once per line.
+const L_LINES = {
+  red: "Howard|Jarvis|Morse|Loyola|Granville|Thorndale|Bryn Mawr|Berwyn|Argyle|Lawrence|Wilson|Sheridan|Addison|Belmont|Fullerton|North/Clybourn|Clark/Division|Chicago|Grand|Lake|Monroe|Jackson|Harrison|Roosevelt|Cermak-Chinatown|Sox-35th|47th|Garfield|63rd|69th|79th|87th|95th/Dan Ryan",
+  blue: "O'Hare|Rosemont|Cumberland|Harlem|Jefferson Park|Montrose|Irving Park|Addison|Belmont|Logan Square|California|Western|Damen|Division|Chicago|Grand|Clark/Lake|Washington|Monroe|Jackson|LaSalle|Clinton|UIC-Halsted|Racine|Illinois Medical District|Kedzie-Homan|Pulaski|Cicero|Austin|Oak Park|Forest Park",
+  brown: "Kimball|Kedzie|Francisco|Rockwell|Western|Damen|Montrose|Irving Park|Addison|Paulina|Southport|Belmont|Wellington|Diversey|Fullerton|Armitage|Sedgwick|Chicago|Merchandise Mart|Washington/Wells|Quincy|LaSalle/Van Buren|Harold Washington Library"
+};
+(() => {
+  const T = SCENES.train, names = [...new Set(Object.values(L_LINES).flatMap(l => l.split('|')))];
+  T.items = names.map(name => ({ name, pic: '🚉' }));
+  const route = (line, rev) => { const r = L_LINES[line].split('|').map(n => names.indexOf(n)); return rev ? r.reverse() : r; };
+  T.actors = [
+    { name: 'Red Line to 95th/Dan Ryan', pic: '🔴', route: route('red') },
+    { name: 'Red Line to Howard', pic: '🔴', route: route('red', true) },
+    { name: 'Blue Line to Forest Park', pic: '🔵', route: route('blue') },
+    { name: "Blue Line to O'Hare", pic: '🔵', route: route('blue', true) },
+    { name: 'Brown Line to the Loop', pic: '🟤', route: route('brown') },
+    { name: 'Brown Line to Kimball', pic: '🟤', route: route('brown', true) }
+  ];
+})();
 const KEYS = Object.keys(SCENES);
 const ROUNDS = 5;
 const TIMES = ['Morning', 'Midday', 'Afternoon'];
@@ -461,6 +481,19 @@ try {
 } catch (e) {}
 for (const k of KEYS) if (!saved.levels[k]) saved.levels[k] = 2;
 const save = () => { try { localStorage.setItem('memory-lane', JSON.stringify(saved)); } catch (e) {} };
+// Sixfold lives on the same site, so its daily score can be shown here
+function sixfoldToday() { try { return (JSON.parse(localStorage.getItem('sixfold-bests') || '{}') || {})['daily-' + todayKey()] || 0; } catch (e) { return 0; } }
+const SIXFOLD_URL = 'sixfold.html?mode=daily&from=lane';
+function bonusCard() {
+  const sc = sixfoldToday();
+  return `<div class="card bonus">
+      <div class="customer"><span class="face" aria-hidden="true">🀄</span>
+        <div><p class="eyebrow">Bonus puzzle</p><h3>Sixfold</h3></div></div>
+      <p class="note" style="font-size:18px">A calm number-and-tile puzzle. Place tiles so no number repeats in a row, column or box, and clear full lines. Everyone gets the same tiles today.</p>
+      ${sc ? `<p style="font-weight:700">Your best Sixfold score today: ${sc}</p>` : ''}
+      <a class="btn ghost linkbtn" href="${SIXFOLD_URL}">${sc ? 'Play Sixfold again' : 'Play today\u2019s Sixfold'}</a>
+    </div>`;
+}
 const persist = () => { if (D && D.mode === 'daily') { saved.daily = D; save(); } };
 
 let D = null;
@@ -522,6 +555,7 @@ function home() {
       ${doneToday ? `<p class="lead">You’ve finished today’s challenge. A new one is waiting tomorrow.</p>`
         : `<button class="btn" type="button" id="daily">${resume ? `Carry on: ${TIMES[resume.p] || 'Evening'}` : 'Start today’s challenge'}</button>`}
     </div>
+    ${bonusCard()}
     <div class="card">
       <h3>Your year</h3>
       <div class="stats">
@@ -562,6 +596,7 @@ function startDaily() {
 }
 function resumeDaily(s) {
   D = s;
+  D.parts.forEach(pt => { if (pt.actors.some(a => a >= SCENES[pt.key].actors.length) || pt.lists.flat().some(j => j >= SCENES[pt.key].items.length)) Object.assign(pt, newPart(pt.key, Math.random)); });
   if (D.p >= D.parts.length) { evening(); return; }
   const pt = part();
   setScene(pt.key);
@@ -592,9 +627,16 @@ function partIntro() {
 function round() {
   const pt = part(), s = SC(), R = rngFor(`p${D.p}r${D.i}list`);
   const prev = new Set(pt.lists.length ? pt.lists[pt.lists.length - 1] : []);
-  let pool = idx(s.items.length).filter(j => !prev.has(j));
-  if (pool.length < pt.level + 3) pool = idx(s.items.length);
-  const list = pick(pool, pt.level, R);
+  const route = s.actors[pt.actors[D.i]].route;
+  let list;
+  if (route) {
+    // stops along a real line, kept in the order the train reaches them
+    list = pick(idx(route.length), Math.min(pt.level, route.length), R).sort((a, b) => a - b).map(p => route[p]);
+  } else {
+    let pool = idx(s.items.length).filter(j => !prev.has(j));
+    if (pool.length < pt.level + 3) pool = idx(s.items.length);
+    list = pick(pool, pt.level, R);
+  }
   pt.lists[D.i] = list; persist();
   const a = actor(D.i), items = itemsOf(list);
   const words = listWords(items.map(x => x.name));
@@ -800,6 +842,7 @@ function daySummary() {
     </div>
     <p class="lead">A new challenge will be waiting tomorrow.</p>
     <button class="btn" type="button" id="home" data-focus>Back to the start</button>
+    ${bonusCard()}
   `, 'Day complete');
   $('home').onclick = home;
 }
