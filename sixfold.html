@@ -320,7 +320,8 @@ function discard() {
 function checkOver() {
   const note = swapDead(); if (note) { say(note); render(); }
   const canPlace = S.hand.some(t => t && legalCells(t.n).length);
-  if (canPlace || pairIdx() || S.discards > 0) return;
+  const boardOpen = [1,2,3,4,5,6].some(n => legalCells(n).length);
+  if (boardOpen && (canPlace || pairIdx() || S.discards > 0)) return;
   S.over = true;
   const k = bestKey(), prev = bests[k] || 0, isBest = S.score > prev;
   if (isBest) { bests[k] = S.score; try { localStorage.setItem('sixfold-bests', JSON.stringify(bests)); } catch (e) {} }
