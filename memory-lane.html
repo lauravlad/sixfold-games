@@ -336,7 +336,8 @@ const LANDMARKS = {
 };
 // Stations without a famous landmark each get their own neighbourhood building, always the same one for that station.
 function streetPic(name) {
-  const h = hash(name), pick = (arr, k) => arr[(h >>> k) % arr.length];
+  let h = 2166136261; for (const ch of name) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } h >>>= 0;
+  const pick = (arr, k) => arr[(h >>> k) % arr.length];
   const brick = pick(['#b0664a', '#8f4a36', '#c98b5e', '#a7a093', '#9b5b4b', '#c7b08a'], 0);
   const trim = pick(['#5b3a28', '#3f4a5a', '#2e5a46', '#6b2a2a'], 4);
   const win = '#f3e3c3';
