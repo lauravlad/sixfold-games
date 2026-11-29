@@ -77,12 +77,12 @@ p{margin:0}
 .say{font-size:22px}
 .say b{font-family:var(--display)}
 .order{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
-.chip{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border-radius:14px;background:var(--bg);font-weight:700;text-align:center}
+.chip{position:relative;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border-radius:14px;background:var(--bg);font-weight:700;text-align:center}
 .chip .pic{font-size:48px;line-height:1}
 .num{position:absolute;top:8px;left:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 17px/30px var(--body);text-align:center}
 .stall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media (min-width:620px){.stall{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.item{position:relative;font:700 18px var(--body);color:var(--ink);background:var(--surface);border:3px solid var(--line);border-radius:16px;padding:12px 6px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-align:center}
+.item{position:relative;overflow-wrap:anywhere;font:700 18px var(--body);color:var(--ink);background:var(--surface);border:3px solid var(--line);border-radius:16px;padding:12px 6px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-align:center}
 .item .pic{font-size:46px;line-height:1}
 .item[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
 .item[aria-pressed="true"]::after{content:attr(data-tag);font-size:14px;color:var(--accent)}
@@ -95,7 +95,7 @@ p{margin:0}
 .line small{font-weight:400;margin-left:auto;font-size:17px;text-align:right}
 .big{font:800 56px/1 var(--display);color:var(--accent)}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.opt{font:700 21px var(--body);color:var(--ink);background:var(--surface);border:3px solid var(--line);border-radius:16px;min-height:72px;padding:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
+.opt{overflow-wrap:anywhere;font:700 21px var(--body);color:var(--ink);background:var(--surface);border:3px solid var(--line);border-radius:16px;min-height:72px;padding:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
 .opt .face{width:52px;height:52px;font-size:36px}
 .opt.right{border-color:var(--good);background:var(--good-bg)}
 .opt.wrong{border-color:var(--miss);background:var(--miss-bg)}
@@ -303,6 +303,8 @@ const pick = (a, n, R) => shuffle(a, R).slice(0, n);
 const idx = n => [...Array(n).keys()];
 const listWords = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const strip = s => s.replace(/<[^>]+>/g, '');
+// let long names such as North/Clybourn or Cermak-Chinatown wrap after the slash or hyphen
+const brk = n => n.replace(/([\/-])/g, '$1<wbr>');
 const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const todayKey = () => dayKey(new Date());
 const dayOfYear = d => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5);
@@ -641,7 +643,7 @@ function round() {
   screen(`
     <div class="card">
       <div class="customer"><span class="face" aria-hidden="true">${a.pic}</span><p class="say">${text}</p></div>
-      ${showPics() ? `<div class="order">${items.map((x, k) => `<div class="chip">${isOrdered() ? `<span class="num">${k + 1}</span>` : ''}<span class="pic" aria-hidden="true">${x.pic}</span>${x.name}</div>`).join('')}</div>` : ''}
+      ${showPics() ? `<div class="order">${items.map((x, k) => `<div class="chip">${isOrdered() ? `<span class="num">${k + 1}</span>` : ''}<span class="pic" aria-hidden="true">${x.pic}</span>${brk(x.name)}</div>`).join('')}</div>` : ''}
     </div>
     <p class="lead">${isOrdered() ? 'Remember them and their order. ' : ''}When you’re ready, this will be hidden.</p>
     <div class="row">
@@ -676,7 +678,7 @@ function choose() {
   screen(`
     <h2>${s.pickTitle(a)}</h2>
     <p class="lead">${s.pickHint(a)}</p>
-    <div class="stall">${shown.map(j => `<button class="item" type="button" aria-pressed="false" data-j="${j}"><span class="pic" aria-hidden="true">${s.items[j].pic}</span>${s.items[j].name}</button>`).join('')}</div>
+    <div class="stall">${shown.map(j => `<button class="item" type="button" aria-pressed="false" data-j="${j}"><span class="pic" aria-hidden="true">${s.items[j].pic}</span>${brk(s.items[j].name)}</button>`).join('')}</div>
     <p class="basket" id="basket">Nothing chosen yet</p>
     <button class="btn" type="button" id="done">${s.submit(a)}</button>
   `, prog());
