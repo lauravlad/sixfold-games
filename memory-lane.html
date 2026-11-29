@@ -334,6 +334,28 @@ const LANDMARKS = {
   twoflat: svgPic(`<rect x="10" y="10" width="28" height="35" fill="#b0664a" ${EDGE}/><rect x="8" y="8" width="32" height="3" fill="#8a4a33"/>
     ${wins(14, 15, 3, 2, 8, 11, 4, 6, '#f3e3c3')}<rect x="20" y="36" width="8" height="9" fill="#5b3a28"/><rect x="16" y="43" width="16" height="2" fill="#cfc8b6"/>`)
 };
+// Stations without a famous landmark each get their own neighbourhood building, always the same one for that station.
+function streetPic(name) {
+  const h = hash(name), pick = (arr, k) => arr[(h >>> k) % arr.length];
+  const brick = pick(['#b0664a', '#8f4a36', '#c98b5e', '#a7a093', '#9b5b4b', '#c7b08a'], 0);
+  const trim = pick(['#5b3a28', '#3f4a5a', '#2e5a46', '#6b2a2a'], 4);
+  const win = '#f3e3c3';
+  const types = [
+    // two-flat
+    () => `<rect x="10" y="10" width="28" height="35" fill="${brick}" ${EDGE}/><rect x="8" y="8" width="32" height="3" fill="${trim}"/>${wins(14, 15, 3, 2, 8, 11, 4, 6, win)}<rect x="20" y="36" width="8" height="9" fill="${trim}"/>`,
+    // greystone with a bay window
+    () => `<rect x="9" y="8" width="30" height="37" fill="#b9b3a6" ${EDGE}/><path d="M9 8 L24 2 L39 8Z" fill="${trim}"/><rect x="12" y="14" width="12" height="22" fill="#a39d90"/>${wins(14, 16, 2, 2, 5, 10, 3, 6, win)}${wins(29, 16, 1, 2, 0, 10, 5, 6, win)}<rect x="28" y="37" width="7" height="8" fill="${trim}"/>`,
+    // brick bungalow
+    () => `<path d="M4 26 L24 12 L44 26Z" fill="${trim}"/><rect x="8" y="26" width="32" height="19" fill="${brick}" ${EDGE}/>${wins(11, 30, 2, 1, 20, 0, 6, 6, win)}<rect x="21" y="33" width="6" height="12" fill="${trim}"/><rect x="3" y="44" width="42" height="2" fill="#7fa65a"/>`,
+    // corner shop with an awning
+    () => `<rect x="6" y="10" width="36" height="35" fill="${brick}" ${EDGE}/>${wins(9, 13, 4, 1, 8, 0, 5, 6, win)}<path d="M5 24 h38 l-3 6 h-32Z" fill="${pick(['#c8261e', '#2e7a3c', '#1d4ea3', '#e3a21a'], 7)}"/><rect x="9" y="31" width="22" height="11" fill="#cfe3ef"/><rect x="33" y="31" width="6" height="14" fill="${trim}"/>`,
+    // three-flat
+    () => `<rect x="11" y="4" width="26" height="41" fill="${brick}" ${EDGE}/><rect x="9" y="3" width="30" height="3" fill="${trim}"/>${wins(14, 9, 3, 3, 7.5, 10, 4, 6, win)}<rect x="21" y="38" width="6" height="7" fill="${trim}"/>`,
+    // neighbourhood church
+    () => `<rect x="8" y="22" width="32" height="23" fill="${brick}" ${EDGE}/><path d="M8 22 L24 12 L40 22Z" fill="${trim}"/><rect x="20" y="4" width="8" height="12" fill="${brick}" ${EDGE}/><path d="M20 4 L24 -2 L28 4Z" fill="${trim}"/><path d="M20 45v-9a4 4 0 0 1 8 0v9Z" fill="${trim}"/><circle cx="24" cy="27" r="3" fill="${win}"/>`
+  ];
+  return svgPic(pick(types, 10)());
+}
 const STATION_ART = {
   'Harold Washington Library': 'library', 'Merchandise Mart': 'mart', "O'Hare": 'plane', 'Sox-35th': 'stadium', 'Addison': 'marquee',
   'Cermak-Chinatown': 'gate', 'Logan Square': 'column', 'Quincy': 'willis', 'LaSalle/Van Buren': 'trade', 'Washington/Wells': 'opera',
@@ -351,7 +373,7 @@ const L_LINES = {
 };
 (() => {
   const T = SCENES.train, names = [...new Set(Object.values(L_LINES).flatMap(l => l.split('|')))];
-  T.items = names.map(name => ({ name, pic: LANDMARKS[STATION_ART[name] || 'twoflat'] }));
+  T.items = names.map(name => ({ name, pic: STATION_ART[name] ? LANDMARKS[STATION_ART[name]] : streetPic(name) }));
   const route = (line, rev) => { const r = L_LINES[line].split('|').map(n => names.indexOf(n)); return rev ? r.reverse() : r; };
   T.actors = [
     { name: 'Red Line to 95th/Dan Ryan', pic: '🔴', route: route('red') },
