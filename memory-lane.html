@@ -11,7 +11,7 @@
 <style>
 /* Layout: one calm column, one task per screen, big tap targets. Each outing recolours the striped awning and accent. */
 :root{
-  --bg:#f3f5ef; --surface:#ffffff; --ink:#18221e; --muted:#4c5a54; --line:#cdd5cc;
+  --bg:#f3f5ef; --surface:#ffffff; --ink:#18221e; --muted:#2c3833; --line:#cdd5cc;
   --accent:#0f6b62; --accent-ink:#ffffff; --sun:#e3a21a; --good:#2b7a35; --good-bg:#e1f1e2; --miss:#a8392c; --miss-bg:#f8e3df;
   --display:"Bitter", Georgia, "Times New Roman", serif;
   --body:"Atkinson Hyperlegible", -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -25,7 +25,7 @@ body[data-scene="zoo"]{--accent:#8b3a22;--sun:#4c3823;--bg:#f4efe6}
 body[data-scene="kitchen"]{--accent:#8c3d6a;--sun:#c6b0d6;--bg:#f7f0f2}
 body[data-scene="packing"]{--accent:#4a5868;--sun:#cdbf9f;--bg:#f1f2f3}
 @media (prefers-color-scheme: dark){
-  :root{--bg:#121815; --surface:#1b2420; --ink:#eef3ef; --muted:#b2c0b8; --line:#33423b;
+  :root{--bg:#121815; --surface:#1b2420; --ink:#f4f8f5; --muted:#dce5df; --line:#33423b;
     --accent:#4fc0b0; --accent-ink:#0c1512; --sun:#f0b73a; --good:#7fd48a; --good-bg:#1d3522; --miss:#f39a8c; --miss-bg:#3d211d; color-scheme:dark}
   body[data-scene="market"]{--accent:#ff7a6b;--bg:#17130f}
   body[data-scene="beach"]{--accent:#9db4ff;--bg:#0f1220}
@@ -42,16 +42,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 var(--body);tr
 .hero{display:block;width:100%;height:clamp(120px,30vw,180px);border-radius:18px;max-width:100%;filter:saturate(.55)}
 .thumb{width:72px;height:72px;border-radius:14px;flex:none;filter:saturate(.6)}
 .thumb.sm{width:52px;height:52px;border-radius:10px}
-.credit{font-size:15px;color:var(--muted);font-style:italic;margin-top:-10px}
+.credit{font-size:17px;color:var(--muted);font-style:italic;margin-top:-10px}
 main{max-width:720px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{font:800 26px/1 var(--display);color:var(--accent);text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
-.progress{font-size:17px;color:var(--muted)}
+.progress{font-size:18px;font-weight:700;color:var(--muted)}
 h1{font:800 clamp(30px,7vw,40px)/1.15 var(--display);margin:0;text-wrap:balance}
 h2{font:800 28px/1.2 var(--display);margin:0;text-wrap:balance}
 h3{font:800 22px/1.2 var(--display);margin:0}
 p{margin:0}
-.lead{font-size:21px;color:var(--muted);max-width:42ch}
+.lead{font-size:21px;color:var(--ink);max-width:42ch}
 .eyebrow{font-size:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 .card{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:16px}
 .card.today{border:3px solid var(--accent)}
@@ -64,14 +64,14 @@ p{margin:0}
 .plan li{list-style:none;display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:14px;background:var(--bg)}
 .plan ol{margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .plan .pic{font-size:38px;line-height:1}
-.plan small{display:block;font-size:16px;color:var(--muted)}
+.plan small{display:block;font-size:18px;color:var(--muted)}
 .plan .done{margin-left:auto;font-size:16px;font-weight:700;color:var(--good)}
 .outings{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .outing{font:inherit;color:var(--ink);text-align:left;background:var(--surface);border:3px solid var(--line);border-radius:18px;padding:16px;display:flex;gap:14px;align-items:center;cursor:pointer;min-height:100px}
 .outing:hover{border-color:var(--ink)}
 .outing .pic{font-size:48px;line-height:1;flex:none}
 .outing b{font:800 22px/1.15 var(--display);display:block}
-.outing span{font-size:17px;color:var(--muted);display:block}
+.outing span{font-size:18px;color:var(--muted);display:block}
 .customer{display:flex;align-items:center;gap:16px}
 .face{font-size:60px;line-height:1;width:84px;height:84px;display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:50%;flex:none}
 .say{font-size:22px}
@@ -86,7 +86,7 @@ p{margin:0}
 .item .pic{font-size:46px;line-height:1}
 .item[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
 .item[aria-pressed="true"]::after{content:attr(data-tag);font-size:14px;color:var(--accent)}
-.basket{font-size:19px;color:var(--muted)}
+.basket{font-size:20px;color:var(--ink)}
 .res{display:flex;flex-direction:column;gap:10px}
 .line{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;font-weight:700}
 .line .pic{font-size:34px}
@@ -101,22 +101,22 @@ p{margin:0}
 .opt.wrong{border-color:var(--miss);background:var(--miss-bg)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .stat{background:var(--bg);border-radius:14px;padding:14px 16px}
-.stat span{display:block;font-size:16px;color:var(--muted)}
+.stat span{display:block;font-size:18px;color:var(--muted)}
 .stat b{font:800 30px var(--display)}
 .year{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 18px}
-.month b{display:block;font-size:15px;color:var(--muted);margin-bottom:4px}
+.month b{display:block;font-size:17px;color:var(--ink);margin-bottom:4px}
 .dots{display:grid;grid-template-columns:repeat(7,14px);gap:4px}
 .dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
 .dot.on{background:var(--accent)}
 .dot.today{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--sun)}
 .dot.future{background:transparent;border:1.5px solid var(--line)}
-.note{font-size:16px;color:var(--muted)}
+.note{font-size:18px;color:var(--muted)}
 .linkbtn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
 .lvlbox{display:flex;flex-direction:column;gap:10px}
 .lvls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--line);border-radius:12px;overflow:hidden}
 .lvls button{font:700 20px/1.1 var(--body);min-height:64px;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .lvls button+button{border-left:2px solid var(--line)}
-.lvls small{font-size:13px;font-weight:400;color:var(--muted)}
+.lvls small{font-size:14px;font-weight:700;color:var(--ink)}
 .lvls button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .lvls button[aria-pressed="true"] small{color:var(--accent-ink)}
 .lvls button:focus-visible{outline:4px solid var(--sun);outline-offset:-4px}
@@ -258,6 +258,90 @@ const SCENES = {
     ask: it => `Which bag has the ${it.name}?`, endUnit: 'things remembered', endAsk: 'Which bag had what'
   }
 };
+// Simple original drawings of the landmark at or beside each station. Stations without a well-known landmark get a Chicago two-flat.
+const svgPic = b => `<svg viewBox="0 0 48 48" width="1.15em" height="1.15em" style="vertical-align:middle;overflow:visible">${b}</svg>`;
+const wins = (x, y, cols, rows, dx, dy, w, h, c) => { let o = ''; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) o += `<rect x="${x + i * dx}" y="${y + j * dy}" width="${w}" height="${h}" fill="${c}"/>`; return o; };
+const EDGE = 'stroke="#8a8f96" stroke-width=".8"';
+const LANDMARKS = {
+  // Harold Washington Library: red brick, arched windows, big green roof ornaments
+  library: svgPic(`<rect x="7" y="18" width="34" height="27" fill="#a5442c"/><rect x="5" y="14" width="38" height="5" fill="#4f9a7b"/>
+    <path d="M7 14 L13 3 L19 14Z M29 14 L35 3 L41 14Z" fill="#4f9a7b"/><circle cx="13" cy="9.5" r="2" fill="#2e6b54"/><circle cx="35" cy="9.5" r="2" fill="#2e6b54"/>
+    <rect x="7" y="22" width="34" height="2" fill="#7d2f1d"/><path d="M12 42v-10a3 3 0 0 1 6 0v10Z M21 42v-10a3 3 0 0 1 6 0v10Z M30 42v-10a3 3 0 0 1 6 0v10Z" fill="#f3e3c3"/>`),
+  // Merchandise Mart: a huge, wide stone block with small corner towers
+  mart: svgPic(`<rect x="3" y="16" width="42" height="29" fill="#c9b48a" ${EDGE}/><rect x="20" y="8" width="8" height="9" fill="#c9b48a" ${EDGE}/>
+    <rect x="5" y="12" width="5" height="5" fill="#c9b48a"/><rect x="38" y="12" width="5" height="5" fill="#c9b48a"/>${wins(6, 19, 9, 6, 4.2, 4.2, 2.2, 2.4, '#6b5a3e')}`),
+  // O'Hare: a plane taking off beside the control tower
+  plane: svgPic(`<rect x="35" y="18" width="4" height="27" fill="#8a96a3"/><path d="M31 13h12l-2 6h-8z" fill="#5d6b7a"/>
+    <path d="M3 27 L26 23 L31 15 L34 15.5 L31 23 L38 22 L41 24 L31 26.5 L34 33 L31.5 33.5 L26 27.5 L3 29 Z" fill="#3d6fb5"/>`),
+  // Sox-35th: the ballpark with its light towers
+  stadium: svgPic(`<path d="M4 40 Q24 16 44 40Z" fill="#3b3f46" ${EDGE}/><rect x="3" y="38" width="42" height="7" fill="#4f9a3f"/>
+    <rect x="7" y="9" width="2" height="24" fill="#777"/><rect x="4" y="6" width="8" height="4" fill="#f2d36b"/><rect x="39" y="9" width="2" height="24" fill="#777"/><rect x="36" y="6" width="8" height="4" fill="#f2d36b"/>`),
+  // Addison (Red Line): the ballpark's red marquee sign over an ivy wall
+  marquee: svgPic(`<rect x="3" y="36" width="42" height="9" fill="#2e7a3c"/><rect x="21" y="22" width="5" height="16" fill="#2e7a3c"/>
+    <rect x="7" y="7" width="34" height="16" rx="2" fill="#c8261e"/><rect x="11" y="12" width="26" height="7" fill="#f6e9d4"/>`),
+  // Cermak-Chinatown: the Chinatown gate
+  gate: svgPic(`<rect x="10" y="20" width="4" height="25" fill="#c8261e"/><rect x="34" y="20" width="4" height="25" fill="#c8261e"/><rect x="8" y="22" width="32" height="4" fill="#c8261e"/>
+    <path d="M3 19 Q24 11 45 19 L43 23 L5 23Z" fill="#2e7a3c"/><path d="M14 13 Q24 6 34 13 L33 16 L15 16Z" fill="#2e7a3c"/><rect x="19" y="16" width="10" height="4" fill="#f2bf2a"/>`),
+  // Logan Square: the tall white monument column with an eagle on top
+  column: svgPic(`<rect x="15" y="40" width="18" height="5" fill="#cfc8b6" ${EDGE}/><rect x="20.5" y="12" width="7" height="28" fill="#ece6d8" ${EDGE}/>
+    <path d="M16 10 L24 5 L32 10 L24 12.5Z" fill="#6b5a3e"/>`),
+  // Quincy: the Willis Tower, black and stepped, with two antennas
+  willis: svgPic(`<rect x="13" y="17" width="22" height="28" fill="#2b2f36" ${EDGE}/><rect x="16" y="10" width="16" height="8" fill="#2b2f36" ${EDGE}/><rect x="19" y="5" width="10" height="6" fill="#2b2f36" ${EDGE}/>
+    <rect x="20.5" y="0" width="1.5" height="6" fill="#2b2f36"/><rect x="26" y="0" width="1.5" height="6" fill="#2b2f36"/>${wins(15.5, 19, 6, 6, 3.2, 4.2, 1.4, 2.4, '#7d8896')}`),
+  // LaSalle/Van Buren: the Board of Trade's art deco tower with its pointed top
+  trade: svgPic(`<rect x="11" y="19" width="26" height="26" fill="#b8b2a3" ${EDGE}/><rect x="16" y="10" width="16" height="10" fill="#b8b2a3" ${EDGE}/>
+    <path d="M18 10 L24 3 L30 10Z" fill="#6f8d86"/><rect x="23.3" y="0" width="1.4" height="4" fill="#6f8d86"/>${wins(14, 22, 6, 1, 3.6, 0, 1.6, 21, '#8b8577')}`),
+  // Washington/Wells: the opera house, with a red stage curtain at the door
+  opera: svgPic(`<rect x="5" y="17" width="38" height="28" fill="#d8cbb0" ${EDGE}/><path d="M5 17 L24 8 L43 17Z" fill="#b39f7a"/>
+    <path d="M17 45v-13a7 7 0 0 1 14 0v13Z" fill="#8c2a2a"/>${wins(8, 21, 2, 2, 28, 9, 4, 5, '#7a6a4a')}`),
+  // Chicago: the old castle-like Water Tower
+  watertower: svgPic(`<rect x="8" y="32" width="32" height="13" fill="#e2d3ad" ${EDGE}/><rect x="18" y="14" width="12" height="20" fill="#e2d3ad" ${EDGE}/>
+    <path d="M20 14 L24 3 L28 14Z" fill="#9c8a62"/>${wins(8, 29, 5, 1, 7, 0, 3, 3, '#e2d3ad')}<path d="M21 44v-6a3 3 0 0 1 6 0v6Z" fill="#6b5a3e"/>`),
+  // Roosevelt: the museum's columns and pediment
+  museum: svgPic(`<path d="M3 16 L24 6 L45 16Z" fill="#d6d0c2" ${EDGE}/><rect x="3" y="16" width="42" height="3" fill="#bdb6a6"/>${wins(6, 19, 6, 1, 6.6, 0, 3, 21, '#ece7dc')}
+    <rect x="3" y="40" width="42" height="5" fill="#bdb6a6"/>`),
+  // Illinois Medical District: a hospital with a red cross
+  hospital: svgPic(`<rect x="6" y="12" width="36" height="33" fill="#e9eef2" ${EDGE}/>${wins(9, 16, 6, 4, 5.4, 6, 3, 3.5, '#8fb3cf')}
+    <rect x="20" y="3" width="8" height="14" fill="#d1261d"/><rect x="17" y="6" width="14" height="8" fill="#d1261d"/>`),
+  // UIC-Halsted and Loyola: a college building with a clock tower
+  college: svgPic(`<rect x="4" y="22" width="40" height="23" fill="#b5654a" ${EDGE}/><rect x="19" y="8" width="10" height="16" fill="#b5654a" ${EDGE}/>
+    <path d="M18 8 L24 2 L30 8Z" fill="#5b6470"/><circle cx="24" cy="14" r="3" fill="#f6e9d4"/>${wins(7, 26, 7, 2, 5.2, 8, 2.6, 4, '#f3e3c3')}`),
+  // Oak Park: a low prairie-style house with wide eaves
+  prairie: svgPic(`<path d="M1 25 L24 16 L47 25Z" fill="#7a4a2a"/><rect x="8" y="25" width="32" height="15" fill="#d8b98a" ${EDGE}/>
+    <rect x="11" y="29" width="26" height="4" fill="#6b8fa3"/><rect x="21" y="34" width="6" height="6" fill="#7a4a2a"/><rect x="3" y="40" width="42" height="5" fill="#7fa65a"/>`),
+  // Garfield: a park with a big tree and a lagoon
+  park: svgPic(`<rect x="3" y="38" width="42" height="7" fill="#7fa65a"/><ellipse cx="34" cy="41" rx="9" ry="2.5" fill="#6fa8d6"/>
+    <rect x="15" y="26" width="4" height="14" fill="#6b4a2a"/><circle cx="17" cy="20" r="11" fill="#3f8a46"/>`),
+  // Rosemont: the long, low convention hall
+  hall: svgPic(`<rect x="3" y="24" width="42" height="21" fill="#a9c4d6" ${EDGE}/><path d="M3 24 Q24 14 45 24Z" fill="#7f9db2"/>${wins(5, 28, 8, 3, 5, 5, 3, 3, '#e6f0f6')}`),
+  // Clark/Lake: the curved glass government building
+  glass: svgPic(`<path d="M5 45 V22 Q24 4 43 22 V45Z" fill="#8fc1e3" ${EDGE}/>${wins(9, 22, 6, 1, 5.5, 0, 1, 23, '#5f93b8')}
+    <rect x="5" y="31" width="38" height="1" fill="#5f93b8"/><rect x="5" y="38" width="38" height="1" fill="#5f93b8"/>`),
+  // Monroe: a bronze lion on its plinth, like the ones by the art museum
+  lion: svgPic(`<rect x="6" y="36" width="36" height="9" fill="#cfc8b6" ${EDGE}/><ellipse cx="25" cy="29" rx="13" ry="6" fill="#4e7d6b"/>
+    <circle cx="13" cy="22" r="7" fill="#3f6a5a"/><circle cx="12" cy="22" r="4" fill="#5b8f7c"/><rect x="14" y="30" width="3" height="7" fill="#4e7d6b"/><rect x="32" y="30" width="3" height="7" fill="#4e7d6b"/>
+    <path d="M38 27 Q44 22 42 18" stroke="#4e7d6b" stroke-width="2" fill="none"/>`),
+  // Clinton: Union Station's columns and clock
+  union: svgPic(`<rect x="4" y="14" width="40" height="31" fill="#d9d0bd" ${EDGE}/><rect x="4" y="12" width="40" height="3" fill="#b8ad95"/>${wins(7, 22, 6, 1, 6.6, 0, 3, 23, '#efe9dc')}
+    <circle cx="24" cy="18" r="4" fill="#f6f1e4" ${EDGE}/>`),
+  // Harrison: the big tiered fountain
+  fountain: svgPic(`<ellipse cx="24" cy="41" rx="20" ry="4" fill="#6fa8d6"/><path d="M8 38 h32 l-4 -6 h-24Z" fill="#d6cdb8"/><path d="M14 30 h20 l-3 -5 h-14Z" fill="#d6cdb8"/>
+    <rect x="21" y="16" width="6" height="9" fill="#d6cdb8"/><path d="M24 4 Q20 10 24 16 Q28 10 24 4Z" fill="#a8d4f0"/>`),
+  // Lake: a lift bridge raised over the river
+  bridge: svgPic(`<rect x="3" y="36" width="42" height="9" fill="#5a8fb8"/><rect x="3" y="30" width="12" height="6" fill="#8a7a5c"/><rect x="33" y="30" width="12" height="6" fill="#8a7a5c"/>
+    <path d="M15 30 L22 12 L24 13 L18 31Z M33 30 L26 12 L24 13 L30 31Z" fill="#4a4f57"/>`),
+  // everywhere else: a Chicago two-flat on a neighbourhood street
+  twoflat: svgPic(`<rect x="10" y="10" width="28" height="35" fill="#b0664a" ${EDGE}/><rect x="8" y="8" width="32" height="3" fill="#8a4a33"/>
+    ${wins(14, 15, 3, 2, 8, 11, 4, 6, '#f3e3c3')}<rect x="20" y="36" width="8" height="9" fill="#5b3a28"/><rect x="16" y="43" width="16" height="2" fill="#cfc8b6"/>`)
+};
+const STATION_ART = {
+  'Harold Washington Library': 'library', 'Merchandise Mart': 'mart', "O'Hare": 'plane', 'Sox-35th': 'stadium', 'Addison': 'marquee',
+  'Cermak-Chinatown': 'gate', 'Logan Square': 'column', 'Quincy': 'willis', 'LaSalle/Van Buren': 'trade', 'Washington/Wells': 'opera',
+  'Chicago': 'watertower', 'Roosevelt': 'museum', 'Illinois Medical District': 'hospital', 'UIC-Halsted': 'college', 'Loyola': 'college',
+  'Oak Park': 'prairie', 'Garfield': 'park', 'Rosemont': 'hall', 'Clark/Lake': 'glass', 'Monroe': 'lion', 'Clinton': 'union',
+  'Harrison': 'fountain', 'Lake': 'bridge'
+};
+
 // Real Chicago 'L' stations, in route order (Red: Howard to 95th; Blue: O'Hare to Forest Park; Brown: Kimball to the Loop).
 // The Blue Line's second Western and Harlem stops are left out so each name appears once per line.
 const L_LINES = {
@@ -267,7 +351,7 @@ const L_LINES = {
 };
 (() => {
   const T = SCENES.train, names = [...new Set(Object.values(L_LINES).flatMap(l => l.split('|')))];
-  T.items = names.map(name => ({ name, pic: '🚉' }));
+  T.items = names.map(name => ({ name, pic: LANDMARKS[STATION_ART[name] || 'twoflat'] }));
   const route = (line, rev) => { const r = L_LINES[line].split('|').map(n => names.indexOf(n)); return rev ? r.reverse() : r; };
   T.actors = [
     { name: 'Red Line to 95th/Dan Ryan', pic: '🔴', route: route('red') },
