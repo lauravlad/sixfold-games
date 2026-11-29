@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Memory Lane">
+<title>Memory Lane</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bitter:wght@600;800&display=swap">
+<style>
+/* Layout: one calm column, one task per screen, big tap targets. Each outing recolours the striped awning and accent. */
+:root{
+  --bg:#f3f5ef; --surface:#ffffff; --ink:#18221e; --muted:#4c5a54; --line:#cdd5cc;
+  --accent:#0f6b62; --accent-ink:#ffffff; --sun:#e3a21a; --good:#2b7a35; --good-bg:#e1f1e2; --miss:#a8392c; --miss-bg:#f8e3df;
+  --display:"Bitter", Georgia, "Times New Roman", serif;
+  --body:"Atkinson Hyperlegible", -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+body[data-scene="beach"]{--accent:#1d5d9e;--sun:#e8c77d;--bg:#f1f5f8}
+body[data-scene="train"]{--accent:#8e2a2a;--sun:#2b3a5c;--bg:#f5f3f1}
+body[data-scene="park"]{--accent:#3d6b1f;--sun:#d77fa1;--bg:#f2f5ee}
+body[data-scene="zoo"]{--accent:#8a5a12;--sun:#3f7a3a;--bg:#f6f3ec}
+body[data-scene="kitchen"]{--accent:#9b3d5c;--sun:#f0c9a0;--bg:#f7f2f1}
+body[data-scene="packing"]{--accent:#3b4a9c;--sun:#e07a3f;--bg:#f2f3f8}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#121815; --surface:#1b2420; --ink:#eef3ef; --muted:#b2c0b8; --line:#33423b;
+    --accent:#4fc0b0; --accent-ink:#0c1512; --sun:#f0b73a; --good:#7fd48a; --good-bg:#1d3522; --miss:#f39a8c; --miss-bg:#3d211d; color-scheme:dark}
+  body[data-scene="beach"]{--accent:#7db4f0;--sun:#c9a75c;--bg:#10161c}
+  body[data-scene="train"]{--accent:#f09a8a;--sun:#5b6f9e;--bg:#171412}
+  body[data-scene="park"]{--accent:#9fd16f;--sun:#c4688c;--bg:#121710}
+  body[data-scene="zoo"]{--accent:#e6b25c;--sun:#5f9a59;--bg:#171511}
+  body[data-scene="kitchen"]{--accent:#f08fb0;--sun:#a8784c;--bg:#181314}
+  body[data-scene="packing"]{--accent:#9aa8ff;--sun:#d9783f;--bg:#12131a}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 var(--body);transition:background .3s}
+.awning{height:18px;background:repeating-linear-gradient(90deg,var(--accent) 0 38px,var(--sun) 38px 76px);border-radius:0 0 10px 10px}
+main{max-width:720px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font:800 26px/1 var(--display);color:var(--accent);text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
+.progress{font-size:17px;color:var(--muted)}
+h1{font:800 clamp(30px,7vw,40px)/1.15 var(--display);margin:0;text-wrap:balance}
+h2{font:800 28px/1.2 var(--display);margin:0;text-wrap:balance}
+h3{font:800 22px/1.2 var(--display);margin:0}
+p{margin:0}
+.lead{font-size:21px;color:var(--muted);max-width:42ch}
+.eyebrow{font-size:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card.today{border:3px solid var(--accent)}
+.btn{font:700 22px var(--body);min-height:64px;padding:14px 26px;border-radius:14px;border:3px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;width:100%}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:focus-visible,.item:focus-visible,.opt:focus-visible,.outing:focus-visible,.brand:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>.btn{flex:1 1 220px}
+.plan{display:flex;flex-direction:column;gap:10px}
+.plan li{list-style:none;display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:14px;background:var(--bg)}
+.plan ol{margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.plan .pic{font-size:38px;line-height:1}
+.plan small{display:block;font-size:16px;color:var(--muted)}
+.plan .done{margin-left:auto;font-size:16px;font-weight:700;color:var(--good)}
+.outings{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.outing{font:inherit;color:var(--ink);text-align:left;background:var(--surface);border:3px solid var(--line);border-radius:18px;padding:16px;display:flex;gap:14px;align-items:center;cursor:pointer;min-height:100px}
+.outing:hover{border-color:var(--ink)}
+.outing .pic{font-size:48px;line-height:1;flex:none}
+.outing b{font:800 22px/1.15 var(--display);display:block}
+.outing span{font-size:17px;color:var(--muted);display:block}
+.customer{display:flex;align-items:center;gap:16px}
+.face{font-size:60px;line-height:1;width:84px;height:84px;display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:50%;flex:none}
+.say{font-size:22px}
+.say b{font-family:var(--display)}
+.order{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.chip{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border-radius:14px;background:var(--bg);font-weight:700;text-align:center}
+.chip .pic{font-size:48px;line-height:1}
+.num{position:absolute;top:8px;left:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 17px/30px var(--body);text-align:center}
+.stall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (min-width:620px){.stall{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.item{position:relative;font:700 18px var(--body);color:var(--ink);background:var(--surface);border:3px solid var(--line);border-radius:16px;padding:12px 6px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-align:center}
+.item .pic{font-size:46px;line-height:1}
+.item[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.item[aria-pressed="true"]::after{content:attr(data-tag);font-size:14px;color:var(--accent)}
+.basket{font-size:19px;color:var(--muted)}
+.res{display:flex;flex-direction:column;gap:10px}
+.line{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;font-weight:700}
+.line .pic{font-size:34px}
+.line.ok{background:var(--good-bg);color:var(--good)}
+.line.missed,.line.extra{background:var(--miss-bg);color:var(--miss)}
+.line small{font-weight:400;margin-left:auto;font-size:17px;text-align:right}
+.big{font:800 56px/1 var(--display);color:var(--accent)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.opt{font:700 21px var(--body);color:var(--ink);background:var(--surface);border:3px solid var(--line);border-radius:16px;min-height:72px;padding:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
+.opt .face{width:52px;height:52px;font-size:36px}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.wrong{border-color:var(--miss);background:var(--miss-bg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--bg);border-radius:14px;padding:14px 16px}
+.stat span{display:block;font-size:16px;color:var(--muted)}
+.stat b{font:800 30px var(--display)}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 18px}
+.month b{display:block;font-size:15px;color:var(--muted);margin-bottom:4px}
+.dots{display:grid;grid-template-columns:repeat(7,14px);gap:4px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.on{background:var(--accent)}
+.dot.today{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--sun)}
+.dot.future{background:transparent;border:1.5px solid var(--line)}
+.note{font-size:16px;color:var(--muted)}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;font:700 18px var(--body);min-height:56px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.fade{animation:fade .35s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion: reduce){.fade{animation:none}body{transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body data-scene="market">
+<div class="awning" aria-hidden="true"></div>
+<main>
+  <div class="top">
+    <button class="brand" type="button" id="brand">Memory Lane</button>
+    <span class="progress" id="progress"></span>
+  </div>
+  <div id="screen" aria-live="polite"></div>
+</main>
+
+<script>
+(() => {
+const P = s => s.split('|').map(x => { const [name, pic] = x.split(':'); return { name, pic }; });
+
+// ---------- the outings ----------
+const SCENES = {
+  market: {
+    title: 'Market stall', pic: '🍎', blurb: 'Pack each customer’s order, then remember who bought what.',
+    round: 'Customer', ordered: false,
+    items: P('apples:🍎|bananas:🍌|pears:🍐|grapes:🍇|lemons:🍋|oranges:🍊|tomatoes:🍅|carrots:🥕|potatoes:🥔|onions:🧅|garlic:🧄|corn:🌽|bread:🍞|cheese:🧀|eggs:🥚|milk:🥛|honey:🍯|fish:🐟|flowers:💐|cherries:🍒|strawberries:🍓|cucumber:🥒|broccoli:🥦|watermelon:🍉'),
+    actors: P('Rosa:👵|Walter:👴|Mei:👩|Ahmed:🧔|Greta:🧓|Samuel:👨|Ingrid:👱‍♀️|Tomas:👨‍🦳|Nadia:👩‍🦱|Frank:👨‍🦲|Lucia:👩‍🦰|George:🧑‍🦳'),
+    intro: 'Five customers visit your stall. Each tells you what they’d like. Remember it, then pick it from the stall.',
+    say: (a, w, k) => [`Hello, I'm ${a.name}. I'd like <b>${w}</b>, please.`, `Good morning! ${a.name} here. Could I have <b>${w}</b>?`, `Hi there, I'm ${a.name}. <b>${w}</b>, please.`][k % 3],
+    sum: (a, x, y) => `${a.name} pays with coins. How much is ${x} euros plus ${y} euros?`, unit: 'euros',
+    pickTitle: a => `Pack ${a.name}'s order`, pickHint: a => `Tap each item ${a.name} asked for. Tap again to take it out.`,
+    tag: 'In basket', submit: a => `Hand it to ${a.name}`,
+    good: a => `${a.name} is delighted`, part: (a, g, n) => `${a.name} got ${g} of ${n}`, none: a => `${a.name} will try another stall`,
+    okWord: 'Packed', missWord: 'Forgotten', extraWord: 'Not ordered',
+    next: 'Next customer', finish: 'Close the stall',
+    recallTitle: 'Closing time', recallIntro: 'While you sweep up, a neighbour asks about the customers.',
+    ask: it => `Who asked for the ${it.name}?`, endUnit: 'items remembered', endAsk: 'Who bought what'
+  },
+  beach: {
+    title: 'Seaside walk', pic: '🦀', blurb: 'Spot sea creatures along the shore, then remember where you saw them.',
+    round: 'Stop', ordered: false,
+    items: P('crab:🦀|octopus:🐙|squid:🦑|shrimp:🦐|lobster:🦞|tropical fish:🐠|pufferfish:🐡|dolphin:🐬|whale:🐳|seal:🦭|turtle:🐢|shark:🦈|seashell:🐚|seagull:🐦|otter:🦦|snail:🐌'),
+    actors: P('the rock pools:🪨|the old pier:🎣|the lighthouse:🗼|the harbour:⚓|the sandbank:🏖️|the boat trip:⛵|the beach huts:🛖|the cliff path:🌄'),
+    intro: 'Walk along the shore with your grandchild. At each stop they point out some sea creatures. Remember what you saw and where.',
+    say: (a, w, k) => [`At <b>${a.name}</b>, your grandchild shouts: “Look! <b>${w}</b>!”`, `Down by <b>${a.name}</b> you both spot <b>${w}</b>.`, `From <b>${a.name}</b> you can see <b>${w}</b>.`][k % 3],
+    sum: (a, x, y) => `You collect shells at ${a.name}: ${x} in one hand and ${y} in the other. How many shells?`, unit: 'shells',
+    pickTitle: a => `What did you see at ${a.name}?`, pickHint: () => 'Tap each creature you saw. Tap again to undo.',
+    tag: 'Seen', submit: () => 'That’s what I saw',
+    good: () => 'You remembered every one', part: (a, g, n) => `You remembered ${g} of ${n}`, none: () => 'They swam away this time',
+    okWord: 'Remembered', missWord: 'Missed', extraWord: 'Not here',
+    next: 'Walk on', finish: 'Head home',
+    recallTitle: 'Back home', recallIntro: 'Over a cup of tea, your grandchild asks about the walk.',
+    ask: it => `Where did you see the ${it.name}?`, endUnit: 'creatures remembered', endAsk: 'Where you saw them'
+  },
+  train: {
+    title: 'Train journey', pic: '🚆', blurb: 'Listen to where each train stops, then pick the stations in order.',
+    round: 'Train', ordered: true,
+    items: P('Seabrook:🌊|Pinewood:🌲|Castleford:🏰|Highmoor:🏔️|Sunfield:🌻|Bridgeton:🌉|Meadowvale:🐄|Orchard Hill:🍎|Fairview:🎡|Port Haven:⚓|Millbrook:🏭|Barleycombe:🌾|Deerfield:🦌|Kirkby:⛪|Sandbay:🏖️|Lakeside:🛶'),
+    actors: P('9:15 Blue Coastliner:🚆|10:40 Red Express:🚄|11:05 Green Local:🚃|12:30 Yellow Sprinter:🚅|1:50 Silver Sleeper:🚂|3:10 Orange Rambler:🚈|4:25 Purple Flyer:🚝|5:45 Grey Shuttle:🚋'),
+    intro: 'At the station, each train announces where it calls. Remember the stations and the order they come in.',
+    say: a => `“The <b>${a.name}</b> calls at <b>%W%</b>.”`,
+    sum: (a, x, y) => `Your ticket costs ${x} euros and a coffee costs ${y} euros. How much altogether?`, unit: 'euros',
+    pickTitle: a => `Where does the ${a.name} stop?`, pickHint: () => 'Tap the stations in the order the train reaches them. Tap one again to take it out.',
+    tag: 'Stop', submit: () => 'Board the train',
+    good: () => 'Right stations, right order', part: (a, g, n) => `${g} of ${n} stations`, none: () => 'You’ll catch the next one',
+    okWord: 'Right stop', missWord: 'Missed', extraWord: 'Not on this line',
+    next: 'Next train', finish: 'Leave the station',
+    recallTitle: 'On the way home', recallIntro: 'A fellow passenger asks which trains go where.',
+    ask: it => `Which train calls at ${it.name}?`, endUnit: 'stations remembered', endAsk: 'Which train went where'
+  },
+  park: {
+    title: 'Walk in the park', pic: '🦆', blurb: 'Notice birds, flowers and animals, then remember where they were.',
+    round: 'Spot', ordered: false,
+    items: P('duck:🦆|swan:🦢|squirrel:🐿️|butterfly:🦋|bee:🐝|ladybird:🐞|hedgehog:🦔|rabbit:🐇|owl:🦉|frog:🐸|robin:🐦|roses:🌹|tulips:🌷|sunflowers:🌻|daisies:🌼|blossom:🌸'),
+    actors: P('the duck pond:💧|the rose garden:🌹|the old oak tree:🌳|the bandstand:🎶|the park café:☕|the playground:🛝|the fountain:⛲|the flower beds:🌷'),
+    intro: 'Stroll through the park with an old friend. At each spot, they point out what they notice. Remember what you saw and where.',
+    say: (a, w, k) => [`By <b>${a.name}</b>, your friend says: “Oh, look: <b>${w}</b>.”`, `At <b>${a.name}</b> you notice <b>${w}</b>.`, `Near <b>${a.name}</b> there are <b>${w}</b>.`][k % 3],
+    sum: (a, x, y) => `You count the ducks: ${x} on the pond and ${y} on the grass. How many ducks?`, unit: 'ducks',
+    pickTitle: a => `What was at ${a.name}?`, pickHint: () => 'Tap each thing you noticed. Tap again to undo.',
+    tag: 'Seen', submit: () => 'That’s what I noticed',
+    good: () => 'You noticed everything', part: (a, g, n) => `You remembered ${g} of ${n}`, none: () => 'Easy to miss on a busy day',
+    okWord: 'Remembered', missWord: 'Missed', extraWord: 'Not there',
+    next: 'Stroll on', finish: 'Sit on a bench',
+    recallTitle: 'A rest on the bench', recallIntro: 'Your friend wonders where you saw everything.',
+    ask: it => `Where did you see the ${it.name}?`, endUnit: 'things remembered', endAsk: 'Where you saw them'
+  },
+  zoo: {
+    title: 'Day at the zoo', pic: '🦒', blurb: 'Visit each part of the zoo, then remember which animals lived where.',
+    round: 'Area', ordered: false,
+    items: P('lion:🦁|tiger:🐯|elephant:🐘|giraffe:🦒|zebra:🦓|monkey:🐒|gorilla:🦍|panda:🐼|kangaroo:🦘|flamingo:🦩|penguin:🐧|parrot:🦜|camel:🐫|hippo:🦛|rhino:🦏|crocodile:🐊|koala:🐨|peacock:🦚'),
+    actors: P('the big cat house:🏛️|the tropical house:🌴|the penguin pool:❄️|the petting farm:🚜|the savannah:🌾|the reptile house:🦎|the aviary:🕊️|the river walk:🌊'),
+    intro: 'Spend the day at the zoo with your family. In each area the keeper shows you a few animals. Remember them and where they live.',
+    say: (a, w, k) => [`In <b>${a.name}</b>, the keeper introduces <b>${w}</b>.`, `At <b>${a.name}</b> you watch <b>${w}</b>.`, `Over at <b>${a.name}</b> live <b>${w}</b>.`][k % 3],
+    sum: (a, x, y) => `Tickets: ${x} euros for you and ${y} euros for your grandchild. How much altogether?`, unit: 'euros',
+    pickTitle: a => `Who lives at ${a.name}?`, pickHint: () => 'Tap each animal you saw there. Tap again to undo.',
+    tag: 'Seen', submit: () => 'Those are the ones',
+    good: () => 'Every animal remembered', part: (a, g, n) => `You remembered ${g} of ${n}`, none: () => 'They were hiding today',
+    okWord: 'Remembered', missWord: 'Missed', extraWord: 'Not here',
+    next: 'Next area', finish: 'Leave the zoo',
+    recallTitle: 'On the bus home', recallIntro: 'Your grandchild quizzes you about the animals.',
+    ask: it => `Where did the ${it.name} live?`, endUnit: 'animals remembered', endAsk: 'Where they lived'
+  },
+  kitchen: {
+    title: 'Baking day', pic: '🧁', blurb: 'Follow family recipes: remember the ingredients and the order they go in.',
+    round: 'Recipe', ordered: true,
+    items: P('flour:🌾|sugar:🍬|butter:🧈|eggs:🥚|milk:🥛|apples:🍎|bananas:🍌|lemons:🍋|honey:🍯|salt:🧂|carrots:🥕|onions:🧅|potatoes:🥔|rice:🍚|cheese:🧀|raisins:🍇|chocolate:🍫|nuts:🥜'),
+    actors: P('apple crumble:🥧|banana bread:🍞|vegetable soup:🍲|pancakes:🥞|lemon cake:🍰|cheese scones:🧁|rice pudding:🍚|chocolate cookies:🍪'),
+    intro: 'You’re baking with an old family recipe book. Each recipe lists ingredients in the order they go into the bowl. Remember them, in order.',
+    say: a => `For the <b>${a.name}</b>, add <b>%W%</b>, in that order.`,
+    sum: (a, x, y) => `The ${a.name} needs ${x} minutes to mix and ${y} minutes to rest. How many minutes is that?`, unit: 'minutes',
+    pickTitle: a => `Make the ${a.name}`, pickHint: () => 'Tap the ingredients in the order they go in. Tap one again to take it out.',
+    tag: 'Step', submit: () => 'Into the oven',
+    good: () => 'Perfect, just like the recipe', part: (a, g, n) => `${g} of ${n} ingredients`, none: () => 'Let’s try that one again another day',
+    okWord: 'In the bowl', missWord: 'Left out', extraWord: 'Not in this recipe',
+    next: 'Next recipe', finish: 'Put the kettle on',
+    recallTitle: 'Tea and cake', recallIntro: 'A friend pops round and asks about your baking.',
+    ask: it => `Which recipe used the ${it.name}?`, endUnit: 'ingredients remembered', endAsk: 'Which recipe used what'
+  },
+  packing: {
+    title: 'Packing for a trip', pic: '🧳', blurb: 'Pack each bag for a holiday, then remember what went where.',
+    round: 'Bag', ordered: false,
+    items: P('sunglasses:🕶️|sun hat:👒|umbrella:☂️|camera:📷|book:📖|scarf:🧣|gloves:🧤|socks:🧦|map:🗺️|keys:🔑|reading glasses:👓|phone:📱|purse:👛|watch:⌚|tickets:🎟️|sun cream:🧴|shoes:👞|dress:👗|shirt:👕|swimsuit:🩱'),
+    actors: P('the red suitcase:🧳|the blue rucksack:🎒|the handbag:👜|the shopping bag:🛍️|the briefcase:💼|the picnic basket:🧺|the coat pocket:🧥|the bedside drawer:🛏️'),
+    intro: 'You’re off on holiday tomorrow. Pack each bag, then remember what you put where, so nothing gets lost.',
+    say: (a, w, k) => [`Into <b>${a.name}</b> go <b>${w}</b>.`, `You pack <b>${w}</b> in <b>${a.name}</b>.`, `In <b>${a.name}</b> you put <b>${w}</b>.`][k % 3],
+    sum: (a, x, y) => `You pack ${x} shirts and ${y} pairs of socks. How many things is that?`, unit: 'things',
+    pickTitle: a => `What did you pack in ${a.name}?`, pickHint: () => 'Tap each thing you packed there. Tap again to take it out.',
+    tag: 'Packed', submit: () => 'Zip it up',
+    good: () => 'Everything packed', part: (a, g, n) => `You packed ${g} of ${n}`, none: () => 'Better check that bag again',
+    okWord: 'Packed', missWord: 'Forgotten', extraWord: 'Not in this bag',
+    next: 'Next bag', finish: 'Close the front door',
+    recallTitle: 'At the hotel', recallIntro: 'You’re unpacking and need to find a few things.',
+    ask: it => `Which bag has the ${it.name}?`, endUnit: 'things remembered', endAsk: 'Which bag had what'
+  }
+};
+const KEYS = Object.keys(SCENES);
+const ROUNDS = 5;
+const TIMES = ['Morning', 'Midday', 'Afternoon'];
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const hash = s => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+function seeded(seed) { return () => { let t = (seed = (seed + 0x6D2B79F5) >>> 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const shuffle = (a, R = Math.random) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n, R) => shuffle(a, R).slice(0, n);
+const idx = n => [...Array(n).keys()];
+const listWords = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const strip = s => s.replace(/<[^>]+>/g, '');
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const todayKey = () => dayKey(new Date());
+const dayOfYear = d => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5);
+const daysInYear = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365;
+const longDate = d => d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+
+// Daily challenges are seeded from the date, so every day of the year is different but the same on any device.
+const rngFor = tag => D && D.mode === 'daily' ? seeded(hash(`memory-lane|${D.date}|${tag}`)) : Math.random;
+function planFor(date) {
+  const R = seeded(hash(`memory-lane|${date}|plan`));
+  return pick(KEYS, 3, R);
+}
+
+// ---------- saved progress (this device only) ----------
+let saved = { levels: {}, days: {}, pictures: true, daily: null };
+try {
+  const old = JSON.parse(localStorage.getItem('memory-lane') || localStorage.getItem('market-day') || '{}');
+  Object.assign(saved, old);
+  if (old.level && !(old.levels && old.levels.market)) saved.levels.market = old.level;
+} catch (e) {}
+for (const k of KEYS) if (!saved.levels[k]) saved.levels[k] = 2;
+const save = () => { try { localStorage.setItem('memory-lane', JSON.stringify(saved)); } catch (e) {} };
+const persist = () => { if (D && D.mode === 'daily') { saved.daily = D; save(); } };
+
+let D = null;
+const part = () => D.parts[D.p];
+const SC = () => SCENES[part().key];
+const actor = k => SC().actors[part().actors[k]];
+const itemsOf = list => list.map(j => SC().items[j]);
+
+const screen = (html, progress = '', focus = true) => {
+  $('screen').innerHTML = `<div class="fade" style="display:flex;flex-direction:column;gap:20px">${html}</div>`;
+  $('progress').textContent = progress;
+  const f = $('screen').querySelector('[data-focus]') || $('screen').querySelector('h1,h2');
+  if (focus && f) { f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
+  window.scrollTo({ top: 0 });
+};
+const prefix = () => D.mode === 'daily' ? `${TIMES[D.p]} · ` : '';
+const prog = () => `${prefix()}${SC().round} ${D.i + 1} of ${ROUNDS}`;
+const canSpeak = 'speechSynthesis' in window;
+function speak(text) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = .85; speechSynthesis.speak(u); } catch (e) {} }
+const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+
+// ---------- home ----------
+function yearCalendar() {
+  const now = new Date(), y = now.getFullYear(), tk = todayKey();
+  return `<div class="year">${idx(12).map(m => {
+    const n = new Date(y, m + 1, 0).getDate();
+    return `<div class="month"><b>${new Date(y, m, 1).toLocaleDateString(undefined, { month: 'long' })}</b><div class="dots">${idx(n).map(d => {
+      const dt = new Date(y, m, d + 1), k = dayKey(dt), done = saved.days[k] && saved.days[k].daily;
+      return `<i class="dot${done ? ' on' : ''}${k === tk ? ' today' : ''}${dt > now && k !== tk ? ' future' : ''}"></i>`;
+    }).join('')}</div></div>`;
+  }).join('')}</div>`;
+}
+function streak() {
+  let n = 0; const d = new Date();
+  if (!(saved.days[dayKey(d)] && saved.days[dayKey(d)].daily)) d.setDate(d.getDate() - 1);
+  while (saved.days[dayKey(d)] && saved.days[dayKey(d)].daily) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function home() {
+  document.body.dataset.scene = 'market'; hush(); D = null;
+  const now = new Date(), tk = todayKey(), plan = planFor(tk);
+  const doneToday = saved.days[tk] && saved.days[tk].daily;
+  const resume = saved.daily && saved.daily.date === tk && !doneToday ? saved.daily : null;
+  const doneYear = Object.values(saved.days).filter(d => d.daily && true).length;
+  const partState = k => resume ? (k < resume.p || (k === resume.p && resume.parts[k].results.length === ROUNDS && resume.parts[k].finished) ? 'done' : '') : doneToday ? 'done' : '';
+  screen(`
+    <div class="card today">
+      <p class="eyebrow">Today’s challenge · Day ${dayOfYear(now)} of ${daysInYear(now.getFullYear())}</p>
+      <h1>${longDate(now)}</h1>
+      <p class="lead">Three outings, then an evening chat about your whole day. It takes about 15 minutes, and you can stop and carry on later.</p>
+      <div class="plan"><ol>${plan.map((k, i) => `<li><span class="pic" aria-hidden="true">${SCENES[k].pic}</span><span><b>${TIMES[i]}: ${SCENES[k].title}</b><small>${SCENES[k].blurb}</small></span>${partState(i) ? '<span class="done">Done</span>' : ''}</li>`).join('')}
+        <li><span class="pic" aria-hidden="true">🌙</span><span><b>Evening: looking back</b><small>Questions about everything you did today.</small></span>${doneToday ? '<span class="done">Done</span>' : ''}</li></ol></div>
+      ${doneToday ? `<p class="lead">You’ve finished today’s challenge. A new one is waiting tomorrow.</p>`
+        : `<button class="btn" type="button" id="daily">${resume ? `Carry on: ${TIMES[resume.p] || 'Evening'}` : 'Start today’s challenge'}</button>`}
+    </div>
+    <div class="card">
+      <h3>Your year</h3>
+      <div class="stats">
+        <div class="stat"><span>Days completed</span><b>${doneYear}</b></div>
+        <div class="stat"><span>Days in a row</span><b>${streak()}</b></div>
+      </div>
+      ${yearCalendar()}
+    </div>
+    <div class="card">
+      <h3>Practise an outing</h3>
+      <p class="note">Play any outing on its own, as often as you like.</p>
+      <div class="outings">${KEYS.map(k => `<button class="outing" type="button" data-k="${k}"><span class="pic" aria-hidden="true">${SCENES[k].pic}</span><span><b>${SCENES[k].title}</b><span>${saved.levels[k]} to remember each round</span></span></button>`).join('')}</div>
+    </div>
+    <div class="card">
+      <h3>How lists are shown</h3>
+      <div class="seg" role="group" aria-label="How lists are shown">
+        <button type="button" data-pic="1" aria-pressed="${saved.pictures}">Words and pictures</button>
+        <button type="button" data-pic="0" aria-pressed="${!saved.pictures}">Words only</button>
+      </div>
+      <p class="note">Words only is harder: you picture things yourself.</p>
+    </div>
+    <p class="note">Each outing gets easier or harder by itself to suit you. Progress is saved on this device only. Memory Lane is a friendly daily exercise, not a medical test.</p>
+  `, '', false);
+  if ($('daily')) $('daily').onclick = () => resume ? resumeDaily(resume) : startDaily();
+  document.querySelectorAll('.outing').forEach(b => b.onclick = () => startPractice(b.dataset.k));
+  document.querySelectorAll('[data-pic]').forEach(b => b.onclick = () => { saved.pictures = b.dataset.pic === '1'; save(); home(); });
+}
+
+// ---------- starting ----------
+const newPart = (key, R) => ({ key, level: saved.levels[key], run: 0, actors: pick(idx(SCENES[key].actors.length), ROUNDS, R), lists: [], results: [], right: 0, qs: [], finished: false });
+function startDaily() {
+  const date = todayKey();
+  D = { mode: 'daily', date, p: 0, i: 0, parts: [], evening: null };
+  const R = rngFor('actors');
+  D.parts = planFor(date).map(k => newPart(k, R));
+  persist(); partIntro();
+}
+function resumeDaily(s) {
+  D = s;
+  if (D.p >= D.parts.length) { evening(); return; }
+  const pt = part();
+  document.body.dataset.scene = pt.key;
+  if (pt.results.length < ROUNDS) { D.i = pt.results.length; pt.lists.length = D.i; round(); }
+  else partRecall();
+}
+function startPractice(key) {
+  D = { mode: 'practice', date: todayKey(), p: 0, i: 0, parts: [] };
+  D.parts = [newPart(key, Math.random)];
+  partIntro();
+}
+function partIntro() {
+  const s = SC(); document.body.dataset.scene = part().key;
+  screen(`
+    ${D.mode === 'daily' ? `<p class="eyebrow">${TIMES[D.p]} · part ${D.p + 1} of 3</p>` : ''}
+    <div style="font-size:72px;line-height:1" aria-hidden="true">${s.pic}</div>
+    <h1>${s.title}</h1>
+    <p class="lead">${s.intro}</p>
+    <p class="lead">Take as long as you like. There are no timers.</p>
+    <button class="btn" type="button" id="go" data-focus>Let’s go</button>
+  `, D.mode === 'daily' ? TIMES[D.p] : 'Practice');
+  $('go').onclick = round;
+}
+
+// ---------- one round ----------
+function round() {
+  const pt = part(), s = SC(), R = rngFor(`p${D.p}r${D.i}list`);
+  const prev = new Set(pt.lists.length ? pt.lists[pt.lists.length - 1] : []);
+  const list = pick(idx(s.items.length).filter(j => !prev.has(j)), pt.level, R);
+  pt.lists[D.i] = list; persist();
+  const a = actor(D.i), items = itemsOf(list);
+  const words = listWords(items.map(x => x.name));
+  const text = s.say(a, words, D.i).replace('%W%', words);
+  screen(`
+    <div class="card">
+      <div class="customer"><span class="face" aria-hidden="true">${a.pic}</span><p class="say">${text}</p></div>
+      ${saved.pictures ? `<div class="order">${items.map((x, k) => `<div class="chip">${s.ordered ? `<span class="num">${k + 1}</span>` : ''}<span class="pic" aria-hidden="true">${x.pic}</span>${x.name}</div>`).join('')}</div>` : ''}
+    </div>
+    <p class="lead">${s.ordered ? 'Remember them and their order. ' : ''}When you’re ready, this will be hidden.</p>
+    <div class="row">
+      ${canSpeak ? `<button class="btn ghost" type="button" id="hear">Read it to me</button>` : ''}
+      <button class="btn" type="button" id="ready" data-focus>I’ve got it</button>
+    </div>
+  `, prog());
+  if (canSpeak) $('hear').onclick = () => speak(strip(text));
+  $('ready').onclick = () => { hush(); sum(); };
+}
+function sum() {
+  const R = rngFor(`p${D.p}r${D.i}sum`), s = SC(), a = actor(D.i);
+  const x = 2 + Math.floor(R() * 8), y = 2 + Math.floor(R() * 8), ans = x + y;
+  const opts = shuffle([ans, ans + 1 + Math.floor(R() * 2), ans - 1 - Math.floor(R() * 2)], R);
+  screen(`
+    <h2>A quick sum</h2>
+    <p class="lead">${s.sum(a, x, y)}</p>
+    <div class="opts">${opts.map(o => `<button class="opt" type="button" data-v="${o}">${o} ${s.unit}</button>`).join('')}</div>
+  `, prog());
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const right = +b.dataset.v === ans;
+    if (!right) b.classList.add('wrong');
+    document.querySelectorAll('.opt').forEach(o => { o.disabled = true; if (+o.dataset.v === ans) o.classList.add('right'); });
+    setTimeout(choose, right ? 700 : 1400);
+  });
+}
+function choose() {
+  const pt = part(), s = SC(), a = actor(D.i), list = pt.lists[D.i], R = rngFor(`p${D.p}r${D.i}stall`);
+  const size = pt.level <= 3 ? 9 : 12;
+  const shown = shuffle([...list, ...pick(idx(s.items.length).filter(j => !list.includes(j)), size - list.length, R)], R);
+  const chosen = [];
+  screen(`
+    <h2>${s.pickTitle(a)}</h2>
+    <p class="lead">${s.pickHint(a)}</p>
+    <div class="stall">${shown.map(j => `<button class="item" type="button" aria-pressed="false" data-j="${j}"><span class="pic" aria-hidden="true">${s.items[j].pic}</span>${s.items[j].name}</button>`).join('')}</div>
+    <p class="basket" id="basket">Nothing chosen yet</p>
+    <button class="btn" type="button" id="done">${s.submit(a)}</button>
+  `, prog());
+  const upd = () => {
+    document.querySelectorAll('.item').forEach(b => { const at = chosen.indexOf(+b.dataset.j); b.setAttribute('aria-pressed', String(at >= 0)); b.dataset.tag = s.ordered ? `${s.tag} ${at + 1}` : s.tag; });
+    $('basket').textContent = !chosen.length ? 'Nothing chosen yet' : s.ordered ? `Your order: ${chosen.map(j => s.items[j].name).join(' → ')}` : `${chosen.length} chosen`;
+  };
+  document.querySelectorAll('.item').forEach(b => b.onclick = () => { const j = +b.dataset.j, at = chosen.indexOf(j); if (at >= 0) chosen.splice(at, 1); else chosen.push(j); upd(); });
+  $('done').onclick = () => result(chosen);
+}
+function result(chosen) {
+  const pt = part(), s = SC(), a = actor(D.i), list = pt.lists[D.i];
+  const got = list.filter(j => chosen.includes(j)), missed = list.filter(j => !chosen.includes(j)), extra = chosen.filter(j => !list.includes(j));
+  const picked = chosen.filter(j => list.includes(j));
+  const inOrder = !s.ordered || picked.every((j, k) => j === list[k]);
+  const perfect = !missed.length && !extra.length && inOrder;
+  pt.results.push({ asked: list.length, got: got.length, perfect });
+  pt.run = perfect ? pt.run + 1 : 0;
+  let change = '';
+  if (pt.run >= 2 && pt.level < 8) { pt.level++; pt.run = 0; change = `Two perfect rounds in a row. Next time there will be ${pt.level} to remember.`; }
+  else if (got.length * 2 < list.length && pt.level > 2) { pt.level--; pt.run = 0; change = `Next time there will be ${pt.level} to remember.`; }
+  saved.levels[pt.key] = pt.level; save(); persist();
+  const title = perfect ? s.good(a) : got.length ? s.part(a, got.length, list.length) : s.none(a);
+  const ord = n => n + (['st', 'nd', 'rd'][n - 1] || 'th');
+  const lines = (s.ordered ? list : [...got, ...missed]).map((j, k) => {
+    const ok = chosen.includes(j), pos = picked.indexOf(j);
+    const note = !ok ? s.missWord : s.ordered && pos !== k ? `${s.okWord}, but you put it ${ord(pos + 1)}` : s.okWord;
+    return `<div class="line ${ok ? 'ok' : 'missed'}">${s.ordered ? `<b>${k + 1}.</b>` : ''}<span class="pic" aria-hidden="true">${s.items[j].pic}</span>${s.items[j].name}<small>${note}</small></div>`;
+  }).join('') + extra.map(j => `<div class="line extra"><span class="pic" aria-hidden="true">${s.items[j].pic}</span>${s.items[j].name}<small>${s.extraWord}</small></div>`).join('');
+  const last = D.i === ROUNDS - 1;
+  screen(`
+    <div class="customer"><span class="face" aria-hidden="true">${a.pic}</span><h2>${title}</h2></div>
+    ${s.ordered && got.length === list.length && !inOrder && !extra.length ? `<p class="lead">All the right ones, but not quite in order.</p>` : ''}
+    <div class="res">${lines}</div>
+    ${change ? `<p class="lead">${change}</p>` : ''}
+    <button class="btn" type="button" id="next" data-focus>${last ? s.finish : s.next}</button>
+  `, prog());
+  $('next').onclick = () => { if (last) partRecall(); else { D.i++; round(); } };
+}
+
+// ---------- end of an outing: who / where? ----------
+function uniqueItems(pt) {
+  const counts = new Map();
+  pt.lists.flat().forEach(j => counts.set(j, (counts.get(j) || 0) + 1));
+  return idx(ROUNDS).map(k => pt.lists[k].filter(j => counts.get(j) === 1));
+}
+function partRecall() {
+  const pt = part(), s = SC(), R = rngFor(`p${D.p}recall`), only = uniqueItems(pt);
+  pt.qs = [];
+  for (const k of shuffle(idx(ROUNDS), R)) {
+    if (only[k].length) pt.qs.push({ who: k, item: only[k][Math.floor(R() * only[k].length)] });
+    if (pt.qs.length === 3) break;
+  }
+  pt.right = 0; persist();
+  if (!pt.qs.length) { partDone(); return; }
+  screen(`
+    <h2>${s.recallTitle}</h2>
+    <p class="lead">${s.recallIntro} Try to remember.</p>
+    <button class="btn" type="button" id="go" data-focus>Answer ${pt.qs.length} questions</button>
+  `, prefix() + s.recallTitle);
+  $('go').onclick = () => ask(pt.qs, 0, () => partDone(), pt);
+}
+function ask(qs, q, then, pt, label = '') {
+  if (q >= qs.length) { then(); return; }
+  const Q = qs[q], P = pt || D.parts[Q.part], s = SCENES[P.key], it = s.items[Q.item];
+  document.body.dataset.scene = P.key;
+  screen(`
+    <div class="card" style="align-items:center;text-align:center">
+      ${label ? `<p class="eyebrow">${label(Q)}</p>` : ''}
+      ${saved.pictures ? `<span style="font-size:72px;line-height:1" aria-hidden="true">${it.pic}</span>` : ''}
+      <h2>${s.ask(it)}</h2>
+    </div>
+    <div class="opts">${P.actors.map((ai, k) => `<button class="opt" type="button" data-k="${k}"><span class="face" aria-hidden="true">${s.actors[ai].pic}</span>${s.actors[ai].name.replace(/^the /, '')}</button>`).join('')}</div>
+  `, `Question ${q + 1} of ${qs.length}`);
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const right = +b.dataset.k === Q.who;
+    if (right) { if (pt) pt.right++; else D.evening.right++; }
+    document.querySelectorAll('.opt').forEach(o => { o.disabled = true; if (+o.dataset.k === Q.who) o.classList.add('right'); });
+    if (!right) b.classList.add('wrong');
+    persist();
+    setTimeout(() => ask(qs, q + 1, then, pt, label), right ? 900 : 1800);
+  });
+}
+function partDone() {
+  const pt = part(), s = SC();
+  pt.finished = true;
+  const asked = pt.results.reduce((a, x) => a + x.asked, 0), got = pt.results.reduce((a, x) => a + x.got, 0);
+  const perfect = pt.results.filter(x => x.perfect).length;
+  if (D.mode === 'practice') {
+    const k = todayKey(); saved.days[k] = saved.days[k] || {}; save();
+    const others = KEYS.filter(k => k !== pt.key), sug = SCENES[others[Math.floor(Math.random() * others.length)]];
+    screen(`
+      <h1>${s.title}: finished</h1>
+      <div class="card"><div class="big">${got} of ${asked}</div><p>${s.endUnit}</p>
+        <div class="stats"><div class="stat"><span>Perfect rounds</span><b>${perfect} of ${ROUNDS}</b></div>
+        ${pt.qs.length ? `<div class="stat"><span>${s.endAsk}</span><b>${pt.right} of ${pt.qs.length}</b></div>` : ''}
+        <div class="stat"><span>Next time</span><b>${pt.level} items</b></div></div></div>
+      <div class="row"><button class="btn ghost" type="button" id="again">Go again</button><button class="btn" type="button" id="home" data-focus>Back to the start</button></div>
+      <p class="note">Fancy a change? Try the ${sug.title.toLowerCase()}.</p>
+    `, 'Finished');
+    $('again').onclick = () => startPractice(pt.key); $('home').onclick = home;
+    return;
+  }
+  D.p++; D.i = 0; persist();
+  const nextKey = D.parts[D.p] && D.parts[D.p].key;
+  screen(`
+    <p class="eyebrow">${TIMES[D.p - 1]} done</p>
+    <h1>${s.title}: ${got} of ${asked}</h1>
+    <p class="lead">${perfect >= 4 ? 'Wonderful.' : perfect >= 2 ? 'Nicely done.' : 'Well done for sticking with it.'} Take a break if you like: your progress is saved.</p>
+    <button class="btn" type="button" id="on" data-focus>${nextKey ? `On to ${TIMES[D.p].toLowerCase()}: ${SCENES[nextKey].title}` : 'On to the evening'}</button>
+    <button class="btn ghost" type="button" id="later">Carry on later</button>
+  `, `${D.p} of 3 outings done`);
+  $('on').onclick = () => nextKey ? partIntro() : evening();
+  $('later').onclick = home;
+}
+
+// ---------- evening: questions about the whole day (delayed recall) ----------
+function evening() {
+  document.body.dataset.scene = 'market';
+  if (!D.evening) {
+    const R = rngFor('evening'), qs = [];
+    D.parts.forEach((pt, pi) => {
+      const asked = new Set(pt.qs.map(q => q.item)), only = uniqueItems(pt);
+      const pool = shuffle(idx(ROUNDS).flatMap(k => only[k].filter(j => !asked.has(j)).map(j => ({ part: pi, who: k, item: j }))), R);
+      qs.push(...pool.slice(0, 2));
+    });
+    D.evening = { qs: shuffle(qs, R), right: 0 }; persist();
+  }
+  D.evening.right = 0;
+  screen(`
+    <div style="font-size:72px;line-height:1" aria-hidden="true">🌙</div>
+    <h1>Evening: looking back</h1>
+    <p class="lead">Sit back and think about your day. These questions go back to this morning, so take your time.</p>
+    <button class="btn" type="button" id="go" data-focus>Answer ${D.evening.qs.length} questions</button>
+  `, 'Evening');
+  $('go').onclick = () => ask(D.evening.qs, 0, daySummary, null, Q => `From your ${TIMES[Q.part].toLowerCase()}: ${SCENES[D.parts[Q.part].key].title.toLowerCase()}`);
+}
+function daySummary() {
+  document.body.dataset.scene = 'market';
+  const asked = D.parts.reduce((a, pt) => a + pt.results.reduce((b, x) => b + x.asked, 0), 0);
+  const got = D.parts.reduce((a, pt) => a + pt.results.reduce((b, x) => b + x.got, 0), 0);
+  const qAsked = D.parts.reduce((a, pt) => a + pt.qs.length, 0), qRight = D.parts.reduce((a, pt) => a + pt.right, 0);
+  const k = D.date;
+  saved.days[k] = Object.assign(saved.days[k] || {}, { daily: { got, asked, recall: qRight, of: qAsked, evening: D.evening.right, eveningOf: D.evening.qs.length } });
+  saved.daily = null; save();
+  const pct = got / asked;
+  screen(`
+    <p class="eyebrow">Day ${dayOfYear(new Date())} complete</p>
+    <h1>${pct >= .9 ? 'A sharp day.' : pct >= .6 ? 'A good, full day.' : 'A busy day, well done.'}</h1>
+    <div class="card">
+      <div class="big">${got} of ${asked}</div><p>things remembered across three outings</p>
+      <div class="stats">
+        <div class="stat"><span>After each outing</span><b>${qRight} of ${qAsked}</b></div>
+        <div class="stat"><span>In the evening</span><b>${D.evening.right} of ${D.evening.qs.length}</b></div>
+        <div class="stat"><span>Days in a row</span><b>${streak()}</b></div>
+      </div>
+      <div class="plan"><ol>${D.parts.map((pt, i) => { const g = pt.results.reduce((a, x) => a + x.got, 0), n = pt.results.reduce((a, x) => a + x.asked, 0); return `<li><span class="pic" aria-hidden="true">${SCENES[pt.key].pic}</span><span><b>${TIMES[i]}: ${SCENES[pt.key].title}</b><small>${g} of ${n} remembered</small></span></li>`; }).join('')}</ol></div>
+    </div>
+    <p class="lead">A new challenge will be waiting tomorrow.</p>
+    <button class="btn" type="button" id="home" data-focus>Back to the start</button>
+  `, 'Day complete');
+  $('home').onclick = home;
+}
+
+$('brand').onclick = home;
+home();
+})();
+</script>
+</body>
+</html>
