@@ -38,11 +38,11 @@ body[data-scene="packing"]{--accent:#4a5868;--sun:#cdbf9f;--bg:#f1f2f3}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 var(--body);transition:background .3s}
-.band{display:block;width:100%;height:84px;border-radius:0 0 16px 16px}
-.hero{display:block;width:100%;height:clamp(180px,42vw,260px);border-radius:18px;max-width:100%}
-.thumb{width:72px;height:72px;border-radius:14px;flex:none}
+.band{display:block;width:100%;height:44px;border-radius:0 0 14px 14px;filter:saturate(.55)}
+.hero{display:block;width:100%;height:clamp(120px,30vw,180px);border-radius:18px;max-width:100%;filter:saturate(.55)}
+.thumb{width:72px;height:72px;border-radius:14px;flex:none;filter:saturate(.6)}
 .thumb.sm{width:52px;height:52px;border-radius:10px}
-.credit{font-size:16px;color:var(--muted);font-style:italic;margin-top:-8px}
+.credit{font-size:15px;color:var(--muted);font-style:italic;margin-top:-10px}
 main{max-width:720px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{font:800 26px/1 var(--display);color:var(--accent);text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
@@ -141,7 +141,7 @@ p{margin:0}
 
 <script>
 (() => {
-const P = s => s.split('|').map(x => { const [name, pic] = x.split(':'); return { name, pic }; });
+const P = s => s.split('|').map(x => { const at = x.lastIndexOf(':'); return { name: x.slice(0, at), pic: x.slice(at + 1) }; });
 
 // ---------- the outings ----------
 const SCENES = {
@@ -445,6 +445,8 @@ function paint(cv) {
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const R = seeded(hash(`art|${key}|${todayKey()}`)), rr = (a, b) => a + R() * (b - a);
   ART[key](g, w, h, rr, R, Math.max(60, Math.min(w, h * 2.2)));
+  // soften: a veil of the page colour so the style is a gentle hint, not the main event
+  g.globalAlpha = .42; g.fillStyle = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#f3f5ef'; g.fillRect(0, 0, w, h); g.globalAlpha = 1;
 }
 const paintAll = () => document.querySelectorAll('canvas[data-art]').forEach(paint);
 function setScene(key) { document.body.dataset.scene = key; const b = $('band'); if (b && b.dataset.art !== key) { b.dataset.art = key; paint(b); } }
