@@ -90,6 +90,9 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wall{display:flex;flex-direction:column;align-items:center;gap:6px}
 .wall .tile{--tw:clamp(36px,10vw,44px);cursor:default;filter:saturate(.75);box-shadow:2px 3px 0 var(--tile-edge),3px 4px 0 var(--tile-edge-2)}
 .wall .tile:hover{transform:none}
+.wallnote{font-size:11.5px;line-height:1.3;color:var(--muted);text-align:center}
+.key{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--ink);white-space:nowrap}
+.key .suit{font-size:22px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .msg{min-height:1.6em;text-align:center;font-weight:600;color:var(--muted)}
 .msg.good{color:var(--accent)}.msg.bad{color:var(--bad)}
@@ -154,8 +157,9 @@ aside{display:flex;flex-direction:column;gap:14px;min-width:0}
           <div class="hand" id="hand"></div>
         </div>
         <div class="wall">
-          <span class="lbl">Next</span>
+          <span class="lbl">Up next</span>
           <div id="next"></div>
+          <span class="wallnote">Joins your hand<br>after you play</span>
         </div>
       </div>
       <div class="actions">
@@ -169,6 +173,8 @@ aside{display:flex;flex-direction:column;gap:14px;min-width:0}
         <h2>How to play</h2>
         <ol class="rules">
           <li>Tap a tile in your hand, then a shaded cell. A number can appear only once in each row, column and 2×3 box.</li>
+          <li>Every tile has a number and a <b>suit</b>, shown by its colour and mark: <span class="key n-cobalt"><i class="suit cobalt"></i>blue circle</span>, <span class="key n-cinnabar"><i class="suit cinnabar"></i>red bar</span> or <span class="key n-pine"><i class="suit pine"></i>green diamond</span>. Suits only matter for flush bonuses.</li>
+          <li>The small tile marked <b>Up next</b> is the top of the wall. It's not yours yet: it moves into your hand after you place, match or discard a tile.</li>
           <li>When a row, column or box is full, it holds 1 to 6 once each and <b>clears</b>.</li>
           <li>The badge on each tile counts the cells it can go. A cell marked with an × can't take any number until something near it clears.</li>
           <li>Two identical tiles in your hand (same number and suit) can be <b>matched</b> away for points. Discard a tile you can't use; a flush earns a discard back.</li>
@@ -218,7 +224,17 @@ try { lastMode = localStorage.getItem('sixfold-mode') || 'daily'; } catch (e) {}
 if (!['daily', 'endless'].includes(lastMode)) lastMode = 'daily';
 const bestKey = () => S.mode === 'daily' ? 'daily-' + S.day : 'endless';
 
-function draw() { return { n: 1 + Math.floor(rngNext(S.rng) * 6), suit: SUITS[Math.floor(rngNext(S.rng) * 3)] }; }
+// The wall favours numbers that still fit on the board and numbers you aren't already holding,
+// so you don't get dealt a hand of tiles with nowhere to go.
+function draw() {
+  const held = [...S.hand, S.next].filter(Boolean);
+  const w = [1,2,3,4,5,6].map(n => { const fits = legalCells(n).length; return fits ? fits / (1 + 2 * held.filter(t => t.n === n).length) : 0; });
+  const total = w.reduce((a, b) => a + b, 0);
+  let n = 1;
+  if (!total) n = 1 + Math.floor(rngNext(S.rng) * 6);
+  else { let r = rngNext(S.rng) * total; while (n < 6 && (r -= w[n - 1]) > 0) n++; }
+  return { n, suit: SUITS[Math.floor(rngNext(S.rng) * 3)] };
+}
 function legal(i, n, grid = S.grid) {
   if (grid[i]) return false;
   return groupsOf(i).every(g => g.cells.every(j => !grid[j] || grid[j].n !== n));
@@ -235,7 +251,7 @@ function newGame(mode) {
   // seed the board with a few legal tiles
   let tries = 0, seeded = 0;
   while (seeded < 7 && tries++ < 200) { const t = draw(), i = Math.floor(rngNext(S.rng) * 36); if (legal(i, t.n)) { S.grid[i] = t; seeded++; } }
-  S.hand = [draw(), draw(), draw()]; S.next = draw();
+  S.hand = []; for (let k = 0; k < 3; k++) S.hand.push(draw()); S.next = draw();
   try { localStorage.setItem('sixfold-mode', mode); } catch (e) {}
   busy = false; say(mode === 'daily' ? `Daily wall for ${day}. Everyone draws the same tiles today.` : 'Endless: a fresh wall every game.');
   render();
