@@ -187,7 +187,7 @@ const SCENES = {
     sum: (a, x, y) => `Your ticket costs ${x} euros and a coffee costs ${y} euros. How much altogether?`, unit: 'euros',
     pickTitle: a => `Where does the ${a.name} stop?`, pickHint: () => 'Tap the stations in the order the train reaches them. Tap one again to take it out.',
     tag: 'Stop', submit: () => 'Board the train',
-    good: () => 'Right stations, right order', part: (a, g, n) => `${g} of ${n} stations`, none: () => 'You’ll catch the next one',
+    good: () => isOrdered() ? 'Right stations, right order' : 'All the right stations', part: (a, g, n) => `${g} of ${n} stations`, none: () => 'You’ll catch the next one',
     okWord: 'Right stop', missWord: 'Missed', extraWord: 'Not on this line',
     next: 'Next train', finish: 'Leave the station',
     recallTitle: 'On the way home', recallIntro: 'A fellow passenger asks which trains go where.',
