@@ -111,6 +111,14 @@ p{margin:0}
 .dot.today{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--sun)}
 .dot.future{background:transparent;border:1.5px solid var(--line)}
 .note{font-size:16px;color:var(--muted)}
+.lvlbox{display:flex;flex-direction:column;gap:10px}
+.lvls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.lvls button{font:700 20px/1.1 var(--body);min-height:64px;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.lvls button+button{border-left:2px solid var(--line)}
+.lvls small{font-size:13px;font-weight:400;color:var(--muted)}
+.lvls button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.lvls button[aria-pressed="true"] small{color:var(--accent-ink)}
+.lvls button:focus-visible{outline:4px solid var(--sun);outline-offset:-4px}
 .seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{flex:1;font:700 18px var(--body);min-height:56px;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .seg button+button{border-left:2px solid var(--line)}
@@ -253,6 +261,18 @@ const SCENES = {
 const KEYS = Object.keys(SCENES);
 const ROUNDS = 5;
 const TIMES = ['Morning', 'Midday', 'Afternoon'];
+// Five levels, from very easy to very hard. Within a level, list length still adapts to the player.
+const DIFF = [
+  { name: 'Very easy', desc: '2 or 3 things to remember, always with pictures. No sums, and the order never matters.', range: [2, 3], stall: 6, sums: 0, order: false, all: false, pics: 'always', qs: 2, evening: 3, opts: 3 },
+  { name: 'Easy', desc: '3 or 4 things, with one quick sum before you choose. The order doesn’t matter.', range: [3, 4], stall: 9, sums: 1, order: false, all: false, pics: 'choice', qs: 3, evening: 4, opts: 5 },
+  { name: 'Medium', desc: '4 or 5 things. Train stations and recipe ingredients must be in the right order.', range: [4, 5], stall: 12, sums: 1, order: true, all: false, pics: 'choice', qs: 3, evening: 6, opts: 5 },
+  { name: 'Hard', desc: '5 to 7 things, two sums before you choose, and a busier stall to pick from.', range: [5, 7], stall: 12, sums: 2, order: true, all: false, pics: 'choice', qs: 3, evening: 6, opts: 5 },
+  { name: 'Very hard', desc: '7 to 9 things, words only, two sums, and every list must be picked in order.', range: [7, 9], stall: 16, sums: 2, order: true, all: true, pics: 'never', qs: 4, evening: 8, opts: 5 }
+];
+const dif = () => DIFF[D && D.diff != null ? D.diff : saved.difficulty];
+const clampLv = (lv, d = dif()) => Math.max(d.range[0], Math.min(d.range[1], lv || d.range[0]));
+const isOrdered = () => (SC().ordered && dif().order) || dif().all;
+const showPics = () => dif().pics === 'always' ? true : dif().pics === 'never' ? false : saved.pictures;
 
 // ---------- helpers ----------
 const $ = id => document.getElementById(id);
@@ -276,7 +296,7 @@ function planFor(date) {
   return pick(KEYS, 3, R);
 }
 
-// ---------- painted art: each outing is drawn fresh each day, in the spirit of an artist ----------
+// ---------- original art: each outing is drawn by code from simple shapes, in the general style of an artist. No real paintings are copied. ----------
 const TAU = Math.PI * 2;
 const ART = {
   // Joan Miró: cream ground, wandering black lines, flat primary blobs, stars and crescent moons
@@ -431,7 +451,7 @@ function setScene(key) { document.body.dataset.scene = key; const b = $('band');
 let resizeT; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(paintAll, 150); });
 
 // ---------- saved progress (this device only) ----------
-let saved = { levels: {}, days: {}, pictures: true, daily: null };
+let saved = { levels: {}, days: {}, pictures: true, daily: null, difficulty: 1 };
 try {
   const old = JSON.parse(localStorage.getItem('memory-lane') || localStorage.getItem('market-day') || '{}');
   Object.assign(saved, old);
@@ -492,6 +512,11 @@ function home() {
       <p class="lead">Three outings, then an evening chat about your whole day. It takes about 15 minutes, and you can stop and carry on later.</p>
       <div class="plan"><ol>${plan.map((k, i) => `<li><canvas class="thumb sm" data-art="${k}" aria-hidden="true"></canvas><span><b>${TIMES[i]}: ${SCENES[k].title}</b><small>${SCENES[k].blurb}</small></span>${partState(i) ? '<span class="done">Done</span>' : ''}</li>`).join('')}
         <li><span class="pic" aria-hidden="true">🌙</span><span><b>Evening: looking back</b><small>Questions about everything you did today.</small></span>${doneToday ? '<span class="done">Done</span>' : ''}</li></ol></div>
+      <div class="lvlbox">
+        <p style="font-weight:700">How hard would you like it?</p>
+        <div class="lvls" role="group" aria-label="Difficulty">${DIFF.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${i === saved.difficulty}"><b>${i + 1}</b><small>${d.name}</small></button>`).join('')}</div>
+        <p class="note"><b>${DIFF[saved.difficulty].name}:</b> ${DIFF[saved.difficulty].desc}${resume && resume.diff != null && resume.diff !== saved.difficulty ? ` The challenge you started today stays at ${DIFF[resume.diff].name}.` : ''}</p>
+      </div>
       ${doneToday ? `<p class="lead">You’ve finished today’s challenge. A new one is waiting tomorrow.</p>`
         : `<button class="btn" type="button" id="daily">${resume ? `Carry on: ${TIMES[resume.p] || 'Evening'}` : 'Start today’s challenge'}</button>`}
     </div>
@@ -506,7 +531,7 @@ function home() {
     <div class="card">
       <h3>Practise an outing</h3>
       <p class="note">Play any outing on its own, as often as you like.</p>
-      <div class="outings">${KEYS.map(k => `<button class="outing" type="button" data-k="${k}"><canvas class="thumb" data-art="${k}" aria-hidden="true"></canvas><span><b>${SCENES[k].title}</b><span>In the spirit of ${SCENES[k].artist}</span><span>${saved.levels[k]} to remember each round</span></span></button>`).join('')}</div>
+      <div class="outings">${KEYS.map(k => `<button class="outing" type="button" data-k="${k}"><canvas class="thumb" data-art="${k}" aria-hidden="true"></canvas><span><b>${SCENES[k].title}</b><span>Style of ${SCENES[k].artist}</span><span>${clampLv(saved.levels[k])} to remember each round</span></span></button>`).join('')}</div>
     </div>
     <div class="card">
       <h3>How lists are shown</h3>
@@ -514,20 +539,21 @@ function home() {
         <button type="button" data-pic="1" aria-pressed="${saved.pictures}">Words and pictures</button>
         <button type="button" data-pic="0" aria-pressed="${!saved.pictures}">Words only</button>
       </div>
-      <p class="note">Words only is harder: you picture things yourself.</p>
+      <p class="note">${DIFF[saved.difficulty].pics === 'always' ? 'At Very easy, pictures are always shown.' : DIFF[saved.difficulty].pics === 'never' ? 'At Very hard, lists are always words only.' : 'Words only is harder: you picture things yourself.'}</p>
     </div>
     <p class="note">Each outing gets easier or harder by itself to suit you. Progress is saved on this device only. Memory Lane is a friendly daily exercise, not a medical test.</p>
   `, '', false);
   if ($('daily')) $('daily').onclick = () => resume ? resumeDaily(resume) : startDaily();
   document.querySelectorAll('.outing').forEach(b => b.onclick = () => startPractice(b.dataset.k));
   document.querySelectorAll('[data-pic]').forEach(b => b.onclick = () => { saved.pictures = b.dataset.pic === '1'; save(); home(); });
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = +b.dataset.d; if (d === saved.difficulty) return; saved.difficulty = d; for (const k of KEYS) saved.levels[k] = DIFF[d].range[0]; save(); home(); document.querySelector('.lvls [aria-pressed="true"]').focus(); });
 }
 
 // ---------- starting ----------
-const newPart = (key, R) => ({ key, level: saved.levels[key], run: 0, actors: pick(idx(SCENES[key].actors.length), ROUNDS, R), lists: [], results: [], right: 0, qs: [], finished: false });
+const newPart = (key, R) => ({ key, level: clampLv(saved.levels[key]), run: 0, actors: pick(idx(SCENES[key].actors.length), ROUNDS, R), lists: [], results: [], right: 0, qs: [], finished: false });
 function startDaily() {
   const date = todayKey();
-  D = { mode: 'daily', date, p: 0, i: 0, parts: [], evening: null };
+  D = { mode: 'daily', date, diff: saved.difficulty, p: 0, i: 0, parts: [], evening: null };
   const R = rngFor('actors');
   D.parts = planFor(date).map(k => newPart(k, R));
   persist(); partIntro();
@@ -542,7 +568,7 @@ function resumeDaily(s) {
   else partRecall();
 }
 function startPractice(key) {
-  D = { mode: 'practice', date: todayKey(), p: 0, i: 0, parts: [] };
+  D = { mode: 'practice', date: todayKey(), diff: saved.difficulty, p: 0, i: 0, parts: [] };
   D.parts = [newPart(key, Math.random)];
   partIntro();
 }
@@ -551,7 +577,7 @@ function partIntro() {
   screen(`
     ${D.mode === 'daily' ? `<p class="eyebrow">${TIMES[D.p]} · part ${D.p + 1} of 3</p>` : ''}
     <canvas class="hero" data-art="${part().key}" aria-hidden="true"></canvas>
-    <p class="credit">Painted in the spirit of ${s.artist}</p>
+    <p class="credit">An original picture in the style of ${s.artist}</p>
     <h1>${s.title}</h1>
     <p class="lead">${s.intro}</p>
     <p class="lead">Take as long as you like. There are no timers.</p>
@@ -564,7 +590,9 @@ function partIntro() {
 function round() {
   const pt = part(), s = SC(), R = rngFor(`p${D.p}r${D.i}list`);
   const prev = new Set(pt.lists.length ? pt.lists[pt.lists.length - 1] : []);
-  const list = pick(idx(s.items.length).filter(j => !prev.has(j)), pt.level, R);
+  let pool = idx(s.items.length).filter(j => !prev.has(j));
+  if (pool.length < pt.level + 3) pool = idx(s.items.length);
+  const list = pick(pool, pt.level, R);
   pt.lists[D.i] = list; persist();
   const a = actor(D.i), items = itemsOf(list);
   const words = listWords(items.map(x => x.name));
@@ -572,23 +600,23 @@ function round() {
   screen(`
     <div class="card">
       <div class="customer"><span class="face" aria-hidden="true">${a.pic}</span><p class="say">${text}</p></div>
-      ${saved.pictures ? `<div class="order">${items.map((x, k) => `<div class="chip">${s.ordered ? `<span class="num">${k + 1}</span>` : ''}<span class="pic" aria-hidden="true">${x.pic}</span>${x.name}</div>`).join('')}</div>` : ''}
+      ${showPics() ? `<div class="order">${items.map((x, k) => `<div class="chip">${isOrdered() ? `<span class="num">${k + 1}</span>` : ''}<span class="pic" aria-hidden="true">${x.pic}</span>${x.name}</div>`).join('')}</div>` : ''}
     </div>
-    <p class="lead">${s.ordered ? 'Remember them and their order. ' : ''}When you’re ready, this will be hidden.</p>
+    <p class="lead">${isOrdered() ? 'Remember them and their order. ' : ''}When you’re ready, this will be hidden.</p>
     <div class="row">
       ${canSpeak ? `<button class="btn ghost" type="button" id="hear">Read it to me</button>` : ''}
       <button class="btn" type="button" id="ready" data-focus>I’ve got it</button>
     </div>
   `, prog());
   if (canSpeak) $('hear').onclick = () => speak(strip(text));
-  $('ready').onclick = () => { hush(); sum(); };
+  $('ready').onclick = () => { hush(); D.sumsLeft = dif().sums; if (D.sumsLeft) sum(); else choose(); };
 }
 function sum() {
-  const R = rngFor(`p${D.p}r${D.i}sum`), s = SC(), a = actor(D.i);
+  const R = rngFor(`p${D.p}r${D.i}sum${D.sumsLeft}`), s = SC(), a = actor(D.i);
   const x = 2 + Math.floor(R() * 8), y = 2 + Math.floor(R() * 8), ans = x + y;
   const opts = shuffle([ans, ans + 1 + Math.floor(R() * 2), ans - 1 - Math.floor(R() * 2)], R);
   screen(`
-    <h2>A quick sum</h2>
+    <h2>${D.sumsLeft < dif().sums ? 'One more sum' : 'A quick sum'}</h2>
     <p class="lead">${s.sum(a, x, y)}</p>
     <div class="opts">${opts.map(o => `<button class="opt" type="button" data-v="${o}">${o} ${s.unit}</button>`).join('')}</div>
   `, prog());
@@ -596,12 +624,12 @@ function sum() {
     const right = +b.dataset.v === ans;
     if (!right) b.classList.add('wrong');
     document.querySelectorAll('.opt').forEach(o => { o.disabled = true; if (+o.dataset.v === ans) o.classList.add('right'); });
-    setTimeout(choose, right ? 700 : 1400);
+    setTimeout(() => { D.sumsLeft--; if (D.sumsLeft > 0) sum(); else choose(); }, right ? 700 : 1400);
   });
 }
 function choose() {
   const pt = part(), s = SC(), a = actor(D.i), list = pt.lists[D.i], R = rngFor(`p${D.p}r${D.i}stall`);
-  const size = pt.level <= 3 ? 9 : 12;
+  const size = Math.min(s.items.length, Math.max(dif().stall, list.length + 3));
   const shown = shuffle([...list, ...pick(idx(s.items.length).filter(j => !list.includes(j)), size - list.length, R)], R);
   const chosen = [];
   screen(`
@@ -612,8 +640,8 @@ function choose() {
     <button class="btn" type="button" id="done">${s.submit(a)}</button>
   `, prog());
   const upd = () => {
-    document.querySelectorAll('.item').forEach(b => { const at = chosen.indexOf(+b.dataset.j); b.setAttribute('aria-pressed', String(at >= 0)); b.dataset.tag = s.ordered ? `${s.tag} ${at + 1}` : s.tag; });
-    $('basket').textContent = !chosen.length ? 'Nothing chosen yet' : s.ordered ? `Your order: ${chosen.map(j => s.items[j].name).join(' → ')}` : `${chosen.length} chosen`;
+    document.querySelectorAll('.item').forEach(b => { const at = chosen.indexOf(+b.dataset.j); b.setAttribute('aria-pressed', String(at >= 0)); b.dataset.tag = isOrdered() ? `${s.tag} ${at + 1}` : s.tag; });
+    $('basket').textContent = !chosen.length ? 'Nothing chosen yet' : isOrdered() ? `Your order: ${chosen.map(j => s.items[j].name).join(' → ')}` : `${chosen.length} chosen`;
   };
   document.querySelectorAll('.item').forEach(b => b.onclick = () => { const j = +b.dataset.j, at = chosen.indexOf(j); if (at >= 0) chosen.splice(at, 1); else chosen.push(j); upd(); });
   $('done').onclick = () => result(chosen);
@@ -622,25 +650,25 @@ function result(chosen) {
   const pt = part(), s = SC(), a = actor(D.i), list = pt.lists[D.i];
   const got = list.filter(j => chosen.includes(j)), missed = list.filter(j => !chosen.includes(j)), extra = chosen.filter(j => !list.includes(j));
   const picked = chosen.filter(j => list.includes(j));
-  const inOrder = !s.ordered || picked.every((j, k) => j === list[k]);
+  const inOrder = !isOrdered() || picked.every((j, k) => j === list[k]);
   const perfect = !missed.length && !extra.length && inOrder;
   pt.results.push({ asked: list.length, got: got.length, perfect });
   pt.run = perfect ? pt.run + 1 : 0;
   let change = '';
-  if (pt.run >= 2 && pt.level < 8) { pt.level++; pt.run = 0; change = `Two perfect rounds in a row. Next time there will be ${pt.level} to remember.`; }
-  else if (got.length * 2 < list.length && pt.level > 2) { pt.level--; pt.run = 0; change = `Next time there will be ${pt.level} to remember.`; }
+  if (pt.run >= 2 && pt.level < dif().range[1]) { pt.level++; pt.run = 0; change = `Two perfect rounds in a row. Next time there will be ${pt.level} to remember.`; }
+  else if (got.length * 2 < list.length && pt.level > dif().range[0]) { pt.level--; pt.run = 0; change = `Next time there will be ${pt.level} to remember.`; }
   saved.levels[pt.key] = pt.level; save(); persist();
   const title = perfect ? s.good(a) : got.length ? s.part(a, got.length, list.length) : s.none(a);
   const ord = n => n + (['st', 'nd', 'rd'][n - 1] || 'th');
-  const lines = (s.ordered ? list : [...got, ...missed]).map((j, k) => {
+  const lines = (isOrdered() ? list : [...got, ...missed]).map((j, k) => {
     const ok = chosen.includes(j), pos = picked.indexOf(j);
-    const note = !ok ? s.missWord : s.ordered && pos !== k ? `${s.okWord}, but you put it ${ord(pos + 1)}` : s.okWord;
-    return `<div class="line ${ok ? 'ok' : 'missed'}">${s.ordered ? `<b>${k + 1}.</b>` : ''}<span class="pic" aria-hidden="true">${s.items[j].pic}</span>${s.items[j].name}<small>${note}</small></div>`;
+    const note = !ok ? s.missWord : isOrdered() && pos !== k ? `${s.okWord}, but you put it ${ord(pos + 1)}` : s.okWord;
+    return `<div class="line ${ok ? 'ok' : 'missed'}">${isOrdered() ? `<b>${k + 1}.</b>` : ''}<span class="pic" aria-hidden="true">${s.items[j].pic}</span>${s.items[j].name}<small>${note}</small></div>`;
   }).join('') + extra.map(j => `<div class="line extra"><span class="pic" aria-hidden="true">${s.items[j].pic}</span>${s.items[j].name}<small>${s.extraWord}</small></div>`).join('');
   const last = D.i === ROUNDS - 1;
   screen(`
     <div class="customer"><span class="face" aria-hidden="true">${a.pic}</span><h2>${title}</h2></div>
-    ${s.ordered && got.length === list.length && !inOrder && !extra.length ? `<p class="lead">All the right ones, but not quite in order.</p>` : ''}
+    ${isOrdered() && got.length === list.length && !inOrder && !extra.length ? `<p class="lead">All the right ones, but not quite in order.</p>` : ''}
     <div class="res">${lines}</div>
     ${change ? `<p class="lead">${change}</p>` : ''}
     <button class="btn" type="button" id="next" data-focus>${last ? s.finish : s.next}</button>
@@ -659,7 +687,7 @@ function partRecall() {
   pt.qs = [];
   for (const k of shuffle(idx(ROUNDS), R)) {
     if (only[k].length) pt.qs.push({ who: k, item: only[k][Math.floor(R() * only[k].length)] });
-    if (pt.qs.length === 3) break;
+    if (pt.qs.length === dif().qs) break;
   }
   pt.right = 0; persist();
   if (!pt.qs.length) { partDone(); return; }
@@ -674,13 +702,15 @@ function ask(qs, q, then, pt, label = '') {
   if (q >= qs.length) { then(); return; }
   const Q = qs[q], P = pt || D.parts[Q.part], s = SCENES[P.key], it = s.items[Q.item];
   setScene(P.key);
+  const others = idx(P.actors.length).filter(k => k !== Q.who);
+  const optKs = dif().opts >= P.actors.length ? idx(P.actors.length) : [Q.who, ...pick(others, dif().opts - 1, rngFor(`opts${Q.part ?? D.p}${Q.item}`))].sort((a, b) => a - b);
   screen(`
     <div class="card" style="align-items:center;text-align:center">
       ${label ? `<p class="eyebrow">${label(Q)}</p>` : ''}
-      ${saved.pictures ? `<span style="font-size:72px;line-height:1" aria-hidden="true">${it.pic}</span>` : ''}
+      ${showPics() ? `<span style="font-size:72px;line-height:1" aria-hidden="true">${it.pic}</span>` : ''}
       <h2>${s.ask(it)}</h2>
     </div>
-    <div class="opts">${P.actors.map((ai, k) => `<button class="opt" type="button" data-k="${k}"><span class="face" aria-hidden="true">${s.actors[ai].pic}</span>${s.actors[ai].name.replace(/^the /, '')}</button>`).join('')}</div>
+    <div class="opts">${optKs.map(k => { const ai = P.actors[k]; return `<button class="opt" type="button" data-k="${k}"><span class="face" aria-hidden="true">${s.actors[ai].pic}</span>${s.actors[ai].name.replace(/^the /, '')}</button>`; }).join('')}</div>
   `, `Question ${q + 1} of ${qs.length}`);
   document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     const right = +b.dataset.k === Q.who;
@@ -732,9 +762,9 @@ function evening() {
     D.parts.forEach((pt, pi) => {
       const asked = new Set(pt.qs.map(q => q.item)), only = uniqueItems(pt);
       const pool = shuffle(idx(ROUNDS).flatMap(k => only[k].filter(j => !asked.has(j)).map(j => ({ part: pi, who: k, item: j }))), R);
-      qs.push(...pool.slice(0, 2));
+      qs.push(...pool.slice(0, Math.ceil(dif().evening / D.parts.length)));
     });
-    D.evening = { qs: shuffle(qs, R), right: 0 }; persist();
+    D.evening = { qs: shuffle(qs, R).slice(0, dif().evening), right: 0 }; persist();
   }
   D.evening.right = 0;
   screen(`
@@ -755,7 +785,7 @@ function daySummary() {
   saved.daily = null; save();
   const pct = got / asked;
   screen(`
-    <p class="eyebrow">Day ${dayOfYear(new Date())} complete</p>
+    <p class="eyebrow">Day ${dayOfYear(new Date())} complete · ${dif().name}</p>
     <h1>${pct >= .9 ? 'A sharp day.' : pct >= .6 ? 'A good, full day.' : 'A busy day, well done.'}</h1>
     <div class="card">
       <div class="big">${got} of ${asked}</div><p>things remembered across three outings</p>
