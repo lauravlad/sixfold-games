@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Sixfold</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;700&display=swap">
+<style>
+/* Layout: score rail on top, board centered, hand + wall tray under it; on wide screens the scoring table sits beside the board. */
+:root{
+  --bg:#e7ecf1; --surface:#f6f8fa; --ink:#18202c; --muted:#333d4a; --line:#c6cfd9; --line-2:#93a0b0;
+  --accent:#2346a8; --accent-ink:#f3f6ff; --bad:#b3362a; --legal:rgba(35,70,168,.13); --flash:#f2c14e;
+  --tile:#fbf7ee; --tile-edge:#2346a8; --tile-edge-2:#172f73;
+  --s-cobalt:#2346a8; --s-cinnabar:#b8322a; --s-pine:#1f6b4a;
+  --display:"DM Serif Display", Georgia, "Times New Roman", serif;
+  --body:"Manrope", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --cell:clamp(44px, 13vw, 62px);
+  --tw:clamp(48px, 14vw, 62px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e131c; --surface:#151c28; --ink:#f1f4f8; --muted:#d0d8e3; --line:#263042; --line-2:#3c4a60;
+  --accent:#7c9bff; --accent-ink:#0b1020; --bad:#f08776; --legal:rgba(124,155,255,.16); --flash:#f2c14e;
+  --tile-edge:#3a5fd0; --tile-edge-2:#1c2f6b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e131c; --surface:#151c28; --ink:#f1f4f8; --muted:#d0d8e3; --line:#263042; --line-2:#3c4a60;
+  --accent:#7c9bff; --accent-ink:#0b1020; --bad:#f08776; --legal:rgba(124,155,255,.16); --flash:#f2c14e;
+  --tile-edge:#3a5fd0; --tile-edge-2:#1c2f6b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:980px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+h1{font:400 clamp(34px,8vw,48px)/1 var(--display);margin:0;letter-spacing:-.01em}
+.sub{margin:6px 0 0;color:var(--ink);font-size:15px;max-width:54ch}
+.back{display:inline-block;margin-bottom:10px;font-weight:700;font-size:16px;color:var(--accent);text-decoration:none;padding:6px 0}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden}
+.seg button{font:600 13px var(--body);color:var(--muted);background:transparent;border:0;padding:8px 14px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line-2)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.hud{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.stat{display:flex;flex-direction:column}
+.lbl{font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.val{font:400 24px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.val.mult{color:var(--accent)}
+.hud .sp{flex:1}
+.btn{font:600 13px var(--body);color:var(--ink);background:transparent;border:1px solid var(--line-2);border-radius:9px;padding:8px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.table{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:780px){.table{grid-template-columns:minmax(0,1fr)}}
+.left{display:flex;flex-direction:column;gap:14px;align-items:center}
+.boardwrap{position:relative}
+.board{display:grid;grid-template-columns:repeat(6,var(--cell));grid-template-rows:repeat(6,var(--cell));background:var(--surface);border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+.cell{position:relative;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:default}
+.cell:nth-child(6n+3){border-right:2px solid var(--ink)}
+.cell:nth-child(6n){border-right:0}
+.cell:nth-child(n+7):nth-child(-n+12),.cell:nth-child(n+19):nth-child(-n+24){border-bottom:2px solid var(--ink)}
+.cell:nth-child(n+31){border-bottom:0}
+.cell.legal{background:var(--legal);cursor:pointer}
+.cell.legal:hover{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+.cell.dead::before{content:"";position:absolute;inset:30%;background:
+  linear-gradient(45deg,transparent 45%,var(--line-2) 45%,var(--line-2) 55%,transparent 55%),
+  linear-gradient(-45deg,transparent 45%,var(--line-2) 45%,var(--line-2) 55%,transparent 55%)}
+.cell.lane{background:color-mix(in srgb,var(--flash) 18%,transparent)}
+.mini{width:80%;height:86%;border-radius:6px;background:var(--tile);box-shadow:inset 0 -3px 0 var(--tile-edge);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:400 calc(var(--cell)*.42)/1 var(--display)}
+.mini.pop{animation:pop .28s}
+.mini.clear{animation:clear .42s forwards}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:none}}
+@keyframes clear{0%{background:var(--flash)}60%{transform:scale(1.1);opacity:1}100%{transform:scale(.3);opacity:0}}
+.n-cobalt{color:var(--s-cobalt)}.n-cinnabar{color:var(--s-cinnabar)}.n-pine{color:var(--s-pine)}
+.suit{display:block}
+.suit.cobalt{width:.3em;height:.3em;border-radius:50%;border:2px solid var(--s-cobalt)}
+.suit.cinnabar{width:.34em;height:.13em;border-radius:2px;background:var(--s-cinnabar)}
+.suit.pine{width:.22em;height:.22em;background:var(--s-pine);transform:rotate(45deg)}
+.tray{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;justify-content:center}
+.hand{display:flex;gap:10px;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface)}
+.tile{position:relative;width:var(--tw);height:calc(var(--tw)*1.3);padding:0;border:1px solid #dcd3bd;border-radius:8px;background:var(--tile);
+  box-shadow:3px 4px 0 var(--tile-edge),4px 6px 0 var(--tile-edge-2);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font:400 calc(var(--tw)*.5)/1 var(--display);transition:transform .12s}
+.tile:hover{transform:translateY(-3px)}
+.tile.sel{transform:translateY(-8px);outline:3px solid var(--flash);outline-offset:1px}
+.tile .badge{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;border-radius:10px;padding:0 5px;background:var(--surface);border:1px solid var(--line-2);font:700 11px/18px var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.tile .badge.zero{color:var(--bad);border-color:var(--bad)}
+.tile.empty{visibility:hidden}
+.wall{display:flex;flex-direction:column;align-items:center;gap:6px}
+.wall .tile{--tw:clamp(36px,10vw,44px);cursor:default;filter:saturate(.75);box-shadow:2px 3px 0 var(--tile-edge),3px 4px 0 var(--tile-edge-2)}
+.wall .tile:hover{transform:none}
+.wallnote{font-size:13px;line-height:1.3;color:var(--muted);text-align:center}
+.key{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--ink);white-space:nowrap}
+.key .suit{font-size:22px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.msg{min-height:1.6em;text-align:center;font-weight:600;color:var(--muted)}
+.msg.good{color:var(--accent)}.msg.bad{color:var(--bad)}
+aside{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.panel h2{font:400 20px var(--display);margin:0 0 8px}
+.rules{margin:0;padding-left:18px;color:var(--muted);line-height:1.65}
+.rules b{color:var(--ink)}
+.pts{width:100%;border-collapse:collapse;font-size:13px}
+.pts td{padding:5px 0;border-bottom:1px solid var(--line)}
+.pts tr:last-child td{border-bottom:0}
+.pts td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.pts small{color:var(--muted);display:block;font-size:12px}
+.overlay{position:absolute;inset:-8px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-radius:10px;z-index:5}
+.card{background:var(--surface);border:1px solid var(--line-2);border-radius:14px;padding:20px 22px;max-width:300px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.card h2{font:400 28px var(--display);margin:0}
+.card p{margin:0;color:var(--muted)}
+.big{font:400 44px/1 var(--display);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <a class="back" id="backLane" href="memory-lane.html" hidden>← Back to Memory Lane</a>
+      <h1>Sixfold</h1>
+      <p class="sub">Draw tiles from the wall and place them without repeating a number in any row, column or box. Complete a line and it clears. Clear it in one suit for a flush.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Mode">
+      <button type="button" id="m-daily" data-m="daily">Daily wall</button>
+      <button type="button" id="m-endless" data-m="endless">Endless</button>
+    </div>
+  </header>
+
+  <div class="hud">
+    <div class="stat"><span class="lbl">Score</span><span class="val" id="score">0</span></div>
+    <div class="stat"><span class="lbl">Streak</span><span class="val mult" id="streak">×1</span></div>
+    <div class="stat"><span class="lbl">Lines cleared</span><span class="val" id="lines">0</span></div>
+    <div class="stat"><span class="lbl">Best</span><span class="val" id="best">0</span></div>
+    <span class="sp"></span>
+    <button class="btn" type="button" id="newBtn">Restart</button>
+  </div>
+
+  <div class="table">
+    <div class="left">
+      <div class="boardwrap">
+        <div class="board" id="board" role="grid" aria-label="6 by 6 board"></div>
+        <div class="overlay" id="overlay" hidden>
+          <div class="card">
+            <h2>Wall blocked</h2>
+            <span class="big" id="ovScore">0</span>
+            <p id="ovText"></p>
+            <button class="btn primary" type="button" id="againBtn">Play again</button>
+          </div>
+        </div>
+      </div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <div class="tray">
+        <div class="stat" style="align-items:center;gap:6px">
+          <span class="lbl">Your hand</span>
+          <div class="hand" id="hand"></div>
+        </div>
+        <div class="wall">
+          <span class="lbl">Up next</span>
+          <div id="next"></div>
+          <span class="wallnote">Joins your hand<br>after you play</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="pairBtn">Match pair</button>
+        <button class="btn" type="button" id="discardBtn">Discard (3)</button>
+      </div>
+    </div>
+
+    <aside>
+      <div class="panel">
+        <h2>How to play</h2>
+        <ol class="rules">
+          <li>Tap a tile in your hand, then a shaded cell. A number can appear only once in each row, column and 2×3 box.</li>
+          <li>Every tile has a number and a <b>suit</b>, shown by its colour and mark: <span class="key n-cobalt"><i class="suit cobalt"></i>blue circle</span>, <span class="key n-cinnabar"><i class="suit cinnabar"></i>red bar</span> or <span class="key n-pine"><i class="suit pine"></i>green diamond</span>. Suits only matter for flush bonuses.</li>
+          <li>The small tile marked <b>Up next</b> is the top of the wall. It's not yours yet: it moves into your hand after you place, match or discard a tile.</li>
+          <li>When a row, column or box is full, it holds 1 to 6 once each and <b>clears</b>.</li>
+          <li>The badge on each tile counts the cells it can go. A cell marked with an × can't take any number until something near it clears.</li>
+          <li>Two identical tiles in your hand (same number and suit) can be <b>matched</b> away for points. Discard a tile you can't use; a flush earns a discard back.</li>
+          <li>The game ends when no tile in your hand fits and you have no pair or discard left.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h2>Scoring</h2>
+        <table class="pts">
+          <tr><td>Place a tile</td><td>5</td></tr>
+          <tr><td>Clear a line or box</td><td>60</td></tr>
+          <tr><td>Half flush<small>The cleared group uses two suits</small></td><td>+40</td></tr>
+          <tr><td>Full flush<small>One suit only; also earns a discard</small></td><td>+150</td></tr>
+          <tr><td>Double or triple clear<small>One tile completes several groups</small></td><td>×2 / ×3</td></tr>
+          <tr><td>Streak<small>Clears on back-to-back placements</small></td><td>+50% each</td></tr>
+          <tr><td>Match a pair</td><td>25</td></tr>
+        </table>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const SUITS = ['cobalt', 'cinnabar', 'pine'];
+const SUIT_NAME = { cobalt: 'circle', cinnabar: 'bar', pine: 'diamond' };
+
+// seeded random so the daily wall is the same for everyone
+function rngNext(st) { let t = (st.seed = (st.seed + 0x6D2B79F5) >>> 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const hash = s => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+
+const rc = i => [Math.floor(i / 6), i % 6];
+const boxOf = i => { const [r, c] = rc(i); return Math.floor(r / 2) * 2 + Math.floor(c / 3); };
+const GROUPS = [];
+for (let r = 0; r < 6; r++) GROUPS.push({ kind: 'row', name: `Row ${r + 1}`, cells: [0,1,2,3,4,5].map(c => r * 6 + c) });
+for (let c = 0; c < 6; c++) GROUPS.push({ kind: 'col', name: `Column ${c + 1}`, cells: [0,1,2,3,4,5].map(r => r * 6 + c) });
+for (let b = 0; b < 6; b++) { const br = Math.floor(b / 2) * 2, bc = (b % 2) * 3; const cells = []; for (let r = br; r < br + 2; r++) for (let c = bc; c < bc + 3; c++) cells.push(r * 6 + c); GROUPS.push({ kind: 'box', name: `Box ${b + 1}`, cells }); }
+const groupsOf = i => GROUPS.filter(g => g.cells.includes(i));
+
+let S = null, busy = false, msgT = null;
+let bests = {};
+try { bests = JSON.parse(localStorage.getItem('sixfold-bests') || '{}') || {}; } catch (e) {}
+let lastMode = 'daily';
+try { lastMode = localStorage.getItem('sixfold-mode') || 'daily'; } catch (e) {}
+const qp = new URLSearchParams(location.search);
+if (qp.get('mode')) lastMode = qp.get('mode');
+if (!['daily', 'endless'].includes(lastMode)) lastMode = 'daily';
+if (qp.get('from') === 'lane') $('backLane').hidden = false;
+const bestKey = () => S.mode === 'daily' ? 'daily-' + S.day : 'endless';
+
+// The wall favours numbers that still fit on the board and numbers you aren't already holding,
+// so you don't get dealt a hand of tiles with nowhere to go.
+function draw() {
+  const held = [...S.hand, S.next].filter(Boolean);
+  const w = [1,2,3,4,5,6].map(n => { const fits = legalCells(n).length; return fits ? fits / (1 + 2 * held.filter(t => t.n === n).length) : 0; });
+  const total = w.reduce((a, b) => a + b, 0);
+  let n = 1;
+  if (!total) n = 1 + Math.floor(rngNext(S.rng) * 6);
+  else { let r = rngNext(S.rng) * total; while (n < 6 && (r -= w[n - 1]) > 0) n++; }
+  return { n, suit: SUITS[Math.floor(rngNext(S.rng) * 3)] };
+}
+function legal(i, n, grid = S.grid) {
+  if (grid[i]) return false;
+  return groupsOf(i).every(g => g.cells.every(j => !grid[j] || grid[j].n !== n));
+}
+const legalCells = n => S.grid.map((_, i) => legal(i, n) ? i : -1).filter(i => i >= 0);
+const isDead = i => !S.grid[i] && [1,2,3,4,5,6].every(n => !legal(i, n));
+const pairIdx = () => { for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) { const x = S.hand[a], y = S.hand[b]; if (x && y && x.n === y.n && x.suit === y.suit) return [a, b]; } return null; };
+
+function newGame(mode) {
+  const day = today();
+  S = { mode, day, rng: { seed: mode === 'daily' ? hash('sixfold-' + day) : (Math.random() * 2 ** 32) >>> 0 },
+    grid: Array(36).fill(null), hand: [], next: null, sel: null, score: 0, streak: 0, lines: 0, flushes: 0, placed: 0,
+    discards: 3, over: false, lastPlaced: -1 };
+  // seed the board with a few legal tiles
+  let tries = 0, seeded = 0;
+  while (seeded < 7 && tries++ < 200) { const t = draw(), i = Math.floor(rngNext(S.rng) * 36); if (legal(i, t.n)) { S.grid[i] = t; seeded++; } }
+  S.hand = []; for (let k = 0; k < 3; k++) S.hand.push(draw()); S.next = draw();
+  try { localStorage.setItem('sixfold-mode', mode); } catch (e) {}
+  busy = false; say(mode === 'daily' ? `Daily wall for ${day}. Everyone draws the same tiles today.` : 'Endless: a fresh wall every game.');
+  render();
+}
+function refill(slot) { S.hand[slot] = S.next; S.next = draw(); }
+// A tile with no legal cell goes back to the wall and is swapped for one that fits.
+function swapDead() {
+  if (![1,2,3,4,5,6].some(n => legalCells(n).length)) return '';
+  const back = [];
+  S.hand.forEach((t, k) => { if (t && !legalCells(t.n).length) { back.push(t.n); S.hand[k] = null; if (S.sel === k) S.sel = null; } });
+  S.hand.forEach((t, k) => { if (!t) S.hand[k] = draw(); });
+  if (S.next && !legalCells(S.next.n).length) S.next = draw();
+  if (!back.length) return '';
+  return `No room for ${back.length === 1 ? 'your ' + back[0] : 'your ' + back.join(' and ')}, so ${back.length === 1 ? 'it went' : 'they went'} back to the wall for a new tile.`;
+}
+
+function select(k) {
+  if (S.over || busy || !S.hand[k]) return;
+  S.sel = S.sel === k ? null : k; render();
+}
+function place(i) {
+  if (S.over || busy || S.sel == null) return;
+  const t = S.hand[S.sel];
+  if (!legal(i, t.n)) { say(`A ${t.n} is already in that row, column or box.`, 'bad'); return; }
+  S.grid[i] = t; S.hand[S.sel] = null; const slot = S.sel; S.sel = null; S.placed++; S.lastPlaced = i;
+  let gain = 5;
+  const done = groupsOf(i).filter(g => g.cells.every(j => S.grid[j]));
+  if (done.length) {
+    S.streak++;
+    let base = 0; const notes = [];
+    for (const g of done) {
+      const suits = new Set(g.cells.map(j => S.grid[j].suit));
+      let pts = 60;
+      if (suits.size === 1) { pts += 150; S.flushes++; S.discards = Math.min(5, S.discards + 1); notes.push(`${g.name} full flush`); }
+      else if (suits.size === 2) { pts += 40; notes.push(`${g.name} half flush`); }
+      else notes.push(g.name);
+      base += pts;
+    }
+    const mult = done.length * (1 + 0.5 * (S.streak - 1));
+    gain += Math.round(base * mult); S.lines += done.length;
+    const cells = [...new Set(done.flatMap(g => g.cells))];
+    S.score += gain; refill(slot);
+    say(`${notes.join(' + ')}${done.length > 1 ? ` ×${done.length}` : ''}${S.streak > 1 ? `, streak ×${(1 + 0.5 * (S.streak - 1)).toFixed(1)}` : ''}: +${gain}`, 'good');
+    render(i, cells);
+    busy = true;
+    setTimeout(() => { cells.forEach(j => S.grid[j] = null); busy = false; render(); checkOver(); }, 430);
+    return;
+  }
+  S.streak = 0; S.score += gain; refill(slot);
+  render(i); checkOver();
+}
+function matchPair() {
+  if (S.over || busy) return;
+  const p = pairIdx(); if (!p) { say('You need two tiles with the same number and suit.', 'bad'); return; }
+  const t = S.hand[p[0]];
+  S.score += 25; p.forEach(k => { S.hand[k] = null; refill(k); }); S.sel = null;
+  say(`Matched a pair of ${t.n}s: +25`, 'good'); render(); checkOver();
+}
+function discard() {
+  if (S.over || busy) return;
+  if (S.sel == null) { say('Select the tile you want to discard first.'); return; }
+  if (S.discards <= 0) { say('No discards left. Clear a full flush to earn one.', 'bad'); return; }
+  S.discards--; refill(S.sel); S.sel = null; S.streak = 0;
+  say('Tile discarded.'); render(); checkOver();
+}
+function checkOver() {
+  const note = swapDead(); if (note) { say(note); render(); }
+  const canPlace = S.hand.some(t => t && legalCells(t.n).length);
+  const boardOpen = [1,2,3,4,5,6].some(n => legalCells(n).length);
+  if (boardOpen && (canPlace || pairIdx() || S.discards > 0)) return;
+  S.over = true;
+  const k = bestKey(), prev = bests[k] || 0, isBest = S.score > prev;
+  if (isBest) { bests[k] = S.score; try { localStorage.setItem('sixfold-bests', JSON.stringify(bests)); } catch (e) {} }
+  $('ovScore').textContent = S.score;
+  $('ovText').textContent = `${S.placed} tiles placed, ${S.lines} groups cleared, ${S.flushes} full flush${S.flushes === 1 ? '' : 'es'}. ${isBest ? 'New best' : `Best: ${prev}`}${S.mode === 'daily' ? ' for today.' : '.'}`;
+  render(); setTimeout(() => $('againBtn').focus(), 50);
+}
+function say(text, kind) { const m = $('msg'); m.textContent = text; m.className = 'msg' + (kind ? ' ' + kind : ''); clearTimeout(msgT); if (text) msgT = setTimeout(() => { m.textContent = ''; }, 4500); }
+
+function face(el, t) {
+  el.innerHTML = '';
+  const n = document.createElement('span'); n.textContent = t.n; n.className = 'n-' + t.suit;
+  const s = document.createElement('i'); s.className = 'suit ' + t.suit; s.setAttribute('aria-hidden', 'true');
+  el.append(n, s);
+}
+function render(pop = -1, clearing = []) {
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === S.mode)));
+  const sel = S.sel != null ? S.hand[S.sel] : null;
+  const lane = sel ? new Set() : null;
+  const board = $('board'); board.innerHTML = '';
+  S.grid.forEach((t, i) => {
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'cell'; c.setAttribute('role', 'gridcell');
+    const [r, col] = rc(i);
+    if (t) {
+      const m = document.createElement('span'); m.className = 'mini' + (i === pop ? ' pop' : '') + (clearing.includes(i) ? ' clear' : '');
+      face(m, t); c.append(m); c.setAttribute('aria-label', `Row ${r + 1}, column ${col + 1}: ${t.n} ${SUIT_NAME[t.suit]}`);
+    } else {
+      const ok = sel && legal(i, sel.n);
+      if (ok) c.classList.add('legal');
+      else if (isDead(i)) c.classList.add('dead');
+      c.setAttribute('aria-label', `Row ${r + 1}, column ${col + 1}: ${ok ? 'open for ' + sel.n : isDead(i) ? 'blocked for every number' : 'empty'}`);
+    }
+    c.onclick = () => place(i);
+    board.append(c);
+  });
+  const hand = $('hand'); hand.innerHTML = '';
+  S.hand.forEach((t, k) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tile';
+    if (!t) { b.classList.add('empty'); b.disabled = true; hand.append(b); return; }
+    face(b, t);
+    const fits = legalCells(t.n).length;
+    const badge = document.createElement('span'); badge.className = 'badge' + (fits ? '' : ' zero'); badge.textContent = fits; b.append(badge);
+    if (S.sel === k) b.classList.add('sel');
+    b.setAttribute('aria-label', `Hand tile ${k + 1}: ${t.n} ${SUIT_NAME[t.suit]}, fits ${fits} cells`);
+    b.onclick = () => select(k);
+    hand.append(b);
+  });
+  const nx = $('next'); nx.innerHTML = '';
+  const nt = document.createElement('span'); nt.className = 'tile'; face(nt, S.next); nt.setAttribute('aria-label', `Next tile: ${S.next.n} ${SUIT_NAME[S.next.suit]}`); nx.append(nt);
+  $('score').textContent = S.score;
+  $('streak').textContent = '×' + (S.streak > 1 ? (1 + 0.5 * (S.streak - 1)).toFixed(1) : '1');
+  $('lines').textContent = S.lines;
+  $('best').textContent = Math.max(bests[bestKey()] || 0, S.over ? S.score : 0);
+  $('pairBtn').disabled = !pairIdx();
+  $('discardBtn').textContent = `Discard (${S.discards})`;
+  $('overlay').hidden = !S.over;
+}
+
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => newGame(b.dataset.m));
+$('newBtn').onclick = () => newGame(S.mode);
+$('againBtn').onclick = () => newGame(S.mode);
+$('pairBtn').onclick = matchPair;
+$('discardBtn').onclick = discard;
+addEventListener('keydown', e => {
+  if (['1','2','3'].includes(e.key)) select(+e.key - 1);
+  else if (e.key === 'Escape' && S.sel != null) { S.sel = null; render(); }
+  else if (e.key.toLowerCase() === 'x') discard();
+  else if (e.key.toLowerCase() === 'm') matchPair();
+});
+
+const hot = window.claude && window.claude.hot;
+try { hot && hot.snapshot && hot.snapshot(() => ({ S })); } catch (e) {}
+function start(data) { if (data && data.S && data.S.grid) { S = data.S; busy = false; render(); } else newGame(lastMode); }
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
+})();
+</script>
+
+</body>
+</html>

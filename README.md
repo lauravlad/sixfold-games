@@ -9,3 +9,11 @@ Browser games: a daily memory game and two puzzles that mix sudoku and mahjong. 
 ## Play
 
 Open `index.html` in a browser, or serve the folder with GitHub Pages.
+
+## iPhone app
+
+`ios/` holds Memory Lane as an iPhone and iPad app. It plays offline, sends an optional daily reminder, and uses gentle haptics. Run `ios/sync-web.sh` to copy the latest pages in, then open `ios/MemoryLane.xcodeproj` in Xcode.
+
+## Checks
+
+Run `tools/check.sh` before pushing. It catches script errors that would leave a page blank.
